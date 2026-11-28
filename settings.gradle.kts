@@ -24,3 +24,4 @@ dependencyResolutionManagement {
 
 rootProject.name = "Brim"
 include(":app")
+include(":baselineprofile")

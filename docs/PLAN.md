@@ -132,11 +132,11 @@ Status legend:
 | Android Gradle Plugin | `com.android.application`, `com.android.test` | 9.5.3 | ✅ |
 | Kotlin (KGP, Compose compiler, serialization plugins) | `org.jetbrains.kotlin.*` | 2.4.21 | ✅ |
 | KSP | `com.google.devtools.ksp` | 2.3.14 | ✅ |
-| Hilt plugin | `com.google.dagger.hilt.android` | 2.60.1 | ✅ (library module) ⚪ (app module) |
+| Hilt plugin | `com.google.dagger.hilt.android` | 2.60.1 | ✅ |
 | Room 3 plugin | `androidx.room3` | 3.0.3 | ✅ |
 | Roborazzi plugin | `io.github.takahirom.roborazzi` | 1.79.0 | ✅ |
-| Baseline Profile plugin | `androidx.baselineprofile` | 1.5.0 | 📖 |
-| Spotless (+ ktlint) | `com.diffplug.spotless` (ktlint 1.8.0) | 8.12.0 | ⚪ |
+| Baseline Profile plugin | `androidx.baselineprofile` | 1.5.0 | ✅ |
+| Spotless (+ ktlint) | `com.diffplug.spotless` (ktlint 1.8.0) | 8.12.0 | ✅ |
 | Foojay toolchain resolver | `org.gradle.toolchains.foojay-resolver-convention` | 1.0.0 | existing |
 
 **App libraries**
@@ -146,20 +146,20 @@ Status legend:
 | Compose BOM | `androidx.compose:compose-bom` | 2026.11.01 | ✅ |
 | ↳ ui, ui-graphics, ui-tooling(-preview), animation, foundation | `androidx.compose.ui:*`, `…animation`, `…foundation` | 1.13.0 (BOM) | ✅ |
 | ↳ Material 3 | `androidx.compose.material3:material3` | 1.5.0 (BOM) | ✅ |
-| ↳ Adaptive navigation suite | `androidx.compose.material3:material3-adaptive-navigation-suite` | 1.5.0 (BOM) | 📖 |
-| ↳ Adaptive (window size classes) | `androidx.compose.material3.adaptive:adaptive` | 1.3.0 (BOM) | 📖 |
+| ↳ Adaptive navigation suite | `androidx.compose.material3:material3-adaptive-navigation-suite` | 1.5.0 (BOM) | ✅ |
+| ↳ Adaptive (window size classes) | `androidx.compose.material3.adaptive:adaptive` | 1.3.0 (BOM) | ✅ |
 | Graphics shapes (morphing) | `androidx.graphics:graphics-shapes` | 1.1.0 | ✅ |
-| Navigation 3 | `androidx.navigation3:navigation3-runtime`, `navigation3-ui` | 1.2.2 | 📖 |
-| Lifecycle Nav3 ViewModel decorator | `androidx.lifecycle:lifecycle-viewmodel-navigation3` | 2.11.1 | 📖 |
-| Lifecycle Compose | `androidx.lifecycle:lifecycle-runtime-compose` | 2.11.1 | 📖 |
-| Activity Compose | `androidx.activity:activity-compose` | 1.13.0 | ⚪ |
-| Core KTX (`NotificationCompat`) | `androidx.core:core-ktx` | 1.19.1 | 📖 |
-| Splash screen | `androidx.core:core-splashscreen` | 1.2.0 | ⚪ |
+| Navigation 3 | `androidx.navigation3:navigation3-runtime`, `navigation3-ui` | 1.2.2 | ✅ |
+| Lifecycle Nav3 ViewModel decorator | `androidx.lifecycle:lifecycle-viewmodel-navigation3` | 2.11.1 | ✅ |
+| Lifecycle Compose | `androidx.lifecycle:lifecycle-runtime-compose` | 2.11.1 | ✅ |
+| Activity Compose | `androidx.activity:activity-compose` | 1.13.0 | ✅ |
+| Core KTX (`NotificationCompat`) | `androidx.core:core-ktx` | 1.19.1 | ✅ |
+| Splash screen | `androidx.core:core-splashscreen` | 1.2.0 | ✅ |
 | Hilt | `com.google.dagger:hilt-android`, `hilt-compiler` (KSP) | 2.60.1 | ✅ |
 | Hilt ViewModel Compose | `androidx.hilt:hilt-lifecycle-viewmodel-compose` | 1.4.0 | 📖 |
 | Room 3 | `androidx.room3:room3-runtime`, `room3-compiler` (KSP) | 3.0.3 | ✅ |
 | DataStore | `androidx.datastore:datastore` | 1.3.0 | 📖 |
-| Profile installer | `androidx.profileinstaller:profileinstaller` | 1.4.1 | ⚪ |
+| Profile installer | `androidx.profileinstaller:profileinstaller` | 1.4.1 | ✅ |
 | kotlinx.serialization JSON | `org.jetbrains.kotlinx:kotlinx-serialization-json` | 1.13.0 | ✅ |
 | kotlinx.collections.immutable | `org.jetbrains.kotlinx:kotlinx-collections-immutable` | 0.5.2 | ✅ |
 | Coroutines | `org.jetbrains.kotlinx:kotlinx-coroutines-android` | 1.11.0 | ✅ |
@@ -170,7 +170,7 @@ Status legend:
 | Library | Coordinates | Version | Status |
 |---|---|---|---|
 | JUnit 4 | `junit:junit` | 4.13.2 | ✅ |
-| Truth | `com.google.truth:truth` | 1.4.5 | ⚪ |
+| Truth | `com.google.truth:truth` | 1.4.5 | ✅ |
 | Coroutines test | `org.jetbrains.kotlinx:kotlinx-coroutines-test` | 1.11.0 | ✅ |
 | Turbine | `app.cash.turbine:turbine` | 1.2.1 | ✅ |
 | Robolectric | `org.robolectric:robolectric` | 4.18.1 | ✅ (ran on SDK 37) |
@@ -178,8 +178,8 @@ Status legend:
 | Compose UI test | `androidx.compose.ui:ui-test-junit4`, `ui-test-manifest` | 1.13.0 (BOM) | ✅ |
 | Room testing (migrations) | `androidx.room3:room3-testing` | 3.0.3 | 📖 |
 | AndroidX Test | `androidx.test.ext:junit` 1.3.0, `androidx.test:runner` 1.7.0, `androidx.test:core` 1.7.0 | as listed | ⚪ |
-| Macrobenchmark | `androidx.benchmark:benchmark-macro-junit4` | 1.5.0 | 📖 |
-| UiAutomator | `androidx.test.uiautomator:uiautomator` | 2.4.1 | ⚪ |
+| Macrobenchmark | `androidx.benchmark:benchmark-macro-junit4` | 1.5.0 | ✅ |
+| UiAutomator | `androidx.test.uiautomator:uiautomator` | 2.4.1 | ✅ |
 
 **Bundled assets (not Gradle dependencies):** Roboto Flex variable TTF (SIL OFL 1.1, from `google/fonts`) and Material Symbols Rounded SVG/XML (Apache 2.0, from fonts.google.com/icons).
 
@@ -462,7 +462,7 @@ Every phase is built test-first (§5.6). It ends with `assembleDebug`, unit test
 |---|---|
 | Target API ≥ 36 (required since 2026-08-31) | targetSdk 37 ✔ |
 | App Bundle + Play App Signing | `bundleRelease`; upload key via `keystore.properties` (D-20) |
-| 16 KB page size (updates blocked from 2027-02-01 if not) | No native code at all (framework SQLite, D-05). Checked anyway in Phase 7. |
+| 16 KB page size (updates blocked from 2027-02-01 if not) | Framework SQLite adds no native code (D-05). The only native libraries are two tiny ones from AndroidX: `libandroidx.graphics.path.so` and `libdatastore_shared_counter.so`. Both passed in Phase 0 (`zipalign -c -P 16`, and ELF `PT_LOAD p_align = 16384` on arm64-v8a and x86_64). Re-checked in Phase 7. |
 | Data safety form (mandatory even when nothing is collected) | "No data collected or shared": no network, no SDKs, cloud backup off (D-13) |
 | Privacy policy (Console URL **and** in-app) | In-app Privacy screen; you host the URL (D-34) |
 | Health apps declaration (mandatory for every app) | Hydration tracking is a health feature. The closest category is "Nutrition and weight management" (unverified; ask Play support if unsure). No medical claims in copy. |
@@ -480,10 +480,10 @@ These get settled in the phase listed. If any turns out wrong, I'll tell you bef
 
 | # | Item | Settled in |
 |---|---|---|
-| 1 | The single-module combination (Hilt app plugin + Room 3 + KSP + Compose in one module) hasn't been built. The throwaway build proved each piece in library modules. | Phase 0, first task |
-| 2 | Nav3 `NavDisplay`, decorators, `hiltViewModel` and `NavigationSuiteScaffold` were confirmed from sources, not compiled | Phase 0 |
-| 3 | Never run yet: `spotlessCheck`, `lint`, `assembleRelease` with R8, `:baselineprofile`, configuration cache | Phase 0 (lint/spotless/release) and Phase 7 (profile) |
-| 4 | Whether Roborazzi's Robolectric renders the AGSL shader. If not, the screenshot README notes the gap and the Canvas fallback is shown instead. | Phase 0 smoke test |
+| 1 | ~~Single-module combination (Hilt + Room 3 + KSP + Compose)~~ | **Resolved in Phase 0:** builds and runs its tests |
+| 2 | Nav3 `NavDisplay`, decorators and `NavigationSuiteScaffold` now compile and are covered by tests. `hiltViewModel` is still only confirmed from sources, because no ViewModel exists yet. | Phase 4 (first ViewModel) |
+| 3 | ~~`spotlessCheck`, `lint`, `assembleRelease` with R8, configuration cache~~ all pass. `:baselineprofile` assembles, but generating a profile needs a device. | Profile generation in Phase 7 |
+| 4 | ~~AGSL in Robolectric screenshots~~ | **Resolved in Phase 0:** a pixel-checked smoke test proves shaders render |
 | 5 | Baseline-profile plugin vs `optimization {}` DSL: benchmark builds might be unminified | Phase 7 (D-33) |
 | 6 | Play reviewer acceptance of FSI for a user-chosen water "alarm" (policy allows it with consent, but it's a judgment call) | At submission; D-15 keeps a fallback |
 | 7 | Health-declaration category for hydration | At submission |
