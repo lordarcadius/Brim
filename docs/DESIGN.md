@@ -237,6 +237,7 @@ Every component lives in `designsystem`. Each is stateless, previewable in light
 | 3.7 | `DayToggles` | Seven 40 dp circles (M T W T F S S). Selected: `accent` fill, white letter. TalkBack reads full day names. |
 | 3.8 | `Stepper` | Big `amount` number with − and + round glass buttons (44 dp drawn, 48 dp touch). Step is 250 ml for the goal and 50 ml for drinks. Long-press repeats after 400 ms, then every 80 ms. TalkBack: "Increase goal by 250 ml". |
 | 3.9 | `AmountSlider` | 50–1,000 ml, snaps to 50 ml, `track` with an `accent` fill, 28 dp white thumb with `shadowSegment`. End labels "50 ml" and "1,000 ml". TalkBack adjusts in 50 ml steps. |
+| 3.9b | `TimeWheel` | Bottom sheet with two wheels (hour, minute in 5-minute steps; an AM/PM wheel when the phone uses 12-hour time). The selected row sits in an `accentSoft` band (radius 16) and uses `amount`-weight 34 sp; neighbors fade to 70% and 35%. Under it: "Common times" chips and PrimaryButton "Set 07:30". "Type a time" swaps the wheels for two number fields (also the TalkBack-friendly path). Canvas: "Reminders · Pick a time". |
 | 3.10 | `TimeRangeBar` | A 24 h bar (00 06 12 18 24) with the active window filled in `accentSoft` and two time buttons ("From 07:30", "To 22:30") that open the time picker. Overnight windows wrap. |
 | 3.11 | `GlassCard` | `glass` + `edge` + `shadowCard`, radius `cardS` / `card` / `cardL`. Optional header (`heading`) and trailing link. |
 | 3.12 | `WaterCard` (the vessel) | The Home hero card: 350 × 320 dp (288 when a banner shows), radius 32. Layers from back to front: glass card, back wave (`water1` 35%), front water (gradient `water1 → water2 → water3` from the surface down, blending into `waterDeep` over the card's bottom 112 dp), sheen band, AGSL caustics (API 33+), text, droplets. The water only rises below the top **118 dp text zone**, so the big number always sits on glass. The bottom text turns white once at least 70 dp of water is under it. |
@@ -443,8 +444,9 @@ Never: haptics on scroll, on screen open, or for anything that happens without a
 - **Color:** `ink2` by default, `accentText` when selected or on accent tiles. Status icons use their status color.
 - **Set needed:** home, dashboard (bars), history (clock with list), settings (sliders), plus, minus, close, back chevron, forward chevron, check, clock, bell, pause, play, drop, glass, battery, warning triangle, calendar, trash, undo, lock, shield (privacy), download (backup), upload (restore), sun/moon (theme), vibrate, sound.
 - **Tab icons:** the selected tab keeps its stroke icon on the `accentSoft` pill. No filled variants, to keep one style.
-- **Notification small icon:** a solid drop silhouette, white on transparent, 24 dp, with no gradients (the system tints it).
-- **Launcher icon:** a drop in a frosted water glass on the light background color; adaptive and monochrome (themed) layers. It gets designed in the canvas before Phase 7.
+- **Launcher icon ✎** (canvas "App icon"): a white frosted glass filled to the brim with white-to-pale-blue water, on a `#63B4FB → #1F63C4` diagonal gradient with a soft top-left glow. The glass stays inside the 66 dp safe zone of the 108 dp adaptive layer. It has a monochrome layer for themed icons (Android 13+): the same glass, one color.
+- **Notification small icon:** the same glass glyph (outline plus solid water), white on transparent, 24 dp, with no gradients (the system tints it).
+- **Splash:** the launcher icon on `#F6FAFD` (light) or `#0B131D` (dark).
 - The Step A Material Symbols drawables and Roboto Flex are deleted together with the Step A code.
 
 ---
@@ -533,7 +535,7 @@ Measurements match the canvas on a 390 × 844 dp phone. "States" lists every sta
 
 - **Layout:** title1 "When should we remind you?"; two time buttons "I wake up at 07:30" and "I go to bed at 22:30" (title3 values); the TimeRangeBar; "Remind me every" chips 30 m / 1 h / 1.5 h / 2 h / 3 h (default 1 h); the summary "About 15 reminders a day, every hour from 07:30 to 22:30. None while you sleep."; then "How should reminders appear?" with two option cards, Notification (Recommended, preselected) and Alarm, plus the caption "More styles are in Settings."; PrimaryButton "Continue".
 - **States:** window shorter than one interval (summary: "1 reminder a day, at 07:30."); overnight window (for example 22:00–06:00, shown wrapping on the bar); Alarm chosen (Permissions then asks for full-screen access).
-- **Interactions:** time buttons open the time picker (a custom glass dial, §13); summary crossfades (S8).
+- **Interactions:** time buttons open the `TimeWheel` sheet ✎; summary crossfades (S8).
 
 ### 8.4 Onboarding · Permissions ✎ (3 of 3)
 
@@ -643,7 +645,7 @@ Measurements match the canvas on a 390 × 844 dp phone. "States" lists every sta
 - **States:**
   - Current week: future days show empty outlined bars.
   - Past week: › enabled.
-  - First week, under 3 days of data: tiles show "—", with the caption "Your stats fill in as you use Brim."
+  - **First days ✎** (under 3 days of data): the average shows "—" with "shows after 3 days"; only days with data get bars; an `accentSoft` callout says "Your stats fill in as you use Brim. Averages and streaks appear after 3 days."; the tiles show what's already known (Today, Yesterday, Reminders so far, Streak "—").
   - No reminders in the period: the Reminders card reads "No reminders this week."
 - **Interactions:** ‹ › and horizontal swipe change the week (D1 resize); scrub (D2); TalkBack reads each bar ("Wednesday, 2,300 ml, goal met").
 
@@ -653,9 +655,9 @@ Measurements match the canvas on a 390 × 844 dp phone. "States" lists every sta
 - **States:** current month (future days blank); a month before the first use (cells hidden, "Brim started on 23 Nov"); a goal changed mid-month (each day is judged against the goal in effect that day).
 - **Interactions:** tapping a day shows a small label with that day's total (no navigation in v1).
 
-### 8.12 Dashboard · All time (not drawn yet, §13)
+### 8.12 Dashboard · All time ✎
 
-- **Layout:** the same header. Hero card "Since 23 Nov 2026" with `stat` total litres and a monthly bar chart (one bar per month: average per day, with the goal line). Tiles: Days tracked, Goal hit rate, Best streak, Best day, Average response time, Reminders answered.
+- **Layout:** the same header. Hero card "Since 12 June 2026" with `stat` "309 L" and "in 171 days", a selected-month chip ("Sep · 2,040 ml"), and a monthly bar chart (average per day, months under goal at 45%, dashed goal line). Six tiles: Days tracked, Goal hit, Best streak, Best day, Time to respond, Reminders answered. A "Daily goal" card lists each goal and its dates ("2,000 ml · since 3 Sep 2026", "1,800 ml · 12 Jun – 2 Sep") with "Each day counts against the goal it had at the time."
 - **States:** under one month of data: a single bar and the caption "More to show after your first month."
 
 ### 8.13 History ✎
@@ -666,7 +668,7 @@ Measurements match the canvas on a 390 × 844 dp phone. "States" lists every sta
 
   Drank reminders appear only as their drink ("From a reminder").
 - **States:**
-  - **Empty:** a small glass illustration, "No drinks yet", "Log one from Home and it shows up here."
+  - **Empty ✎:** a frosted glass with a little water, "No drinks yet", "Log one from Home and it shows up here, together with your reminders.", and a GlassButton "Log 250 ml" that logs right there.
   - **Day with only reminder events.**
   - **Swiped row ✎:** the Delete button is revealed.
   - **Long history:** paged by day (Paging is not needed; days load lazily via `LazyColumn` with day keys).
@@ -862,6 +864,8 @@ flowchart TD
 
 ## 11. Adaptive layouts and font scale
 
+Drawn in the canvas under "Larger screens" ✎: Foldable · Home (768 × 1024), Tablet · Home (1280 × 800) and Tablet · History (1280 × 800), plus the "Navigation rail" component. Tablet Home uses three columns: the water card, the actions and stats, and today's list.
+
 **Phones (compact width < 600 dp)**
 
 As drawn: single column with the floating tab bar.
@@ -903,7 +907,7 @@ Below 480 dp (phones in landscape), the WaterCard shrinks to 240 dp and the gree
 
 ## 12. Changes from the canvas
 
-These are deliberate fixes that Compose should follow, even where the canvas differs. They should also be updated in the canvas.
+These fixes were applied to the canvas on 2026-11-29, so the canvas and this document now agree.
 
 1. **Contrast fixes.**
    - Light `accentText` changes `#1F6AD0 → #1B63C6` (badges measured 4.36:1, now 4.8:1).
@@ -914,15 +918,8 @@ These are deliberate fixes that Compose should follow, even where the canvas dif
 
 ---
 
-## 13. Open items before gate 2
+## 13. Open items
 
-- **Not yet drawn in the canvas:**
-  - Dashboard · All time (§8.12).
-  - The time-picker dial.
-  - The empty History and empty Dashboard states.
-  - Medium and expanded layouts (§11).
-  - The launcher icon.
-
-  These are specified above and can be drawn before building, or built straight from this spec, whichever you prefer.
-- **Design Lab values** (§4.6) are starting points, to be tuned on the Pixel 10 Pro XL emulator and your phone.
+- Every screen in this document is now drawn in the canvas.
+- **Design Lab values** (§4.6) are starting points, to be tuned on the Pixel 10 Pro XL emulator and a real phone.
 - **Inter:** download the variable TTF from the official release, subset it, and add its OFL license (Phase 1 build step).
