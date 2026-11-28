@@ -76,6 +76,7 @@ Status: **approved 2026-11-28 (gate 0)**. Approved as written, plus the two amen
 | D-34 | Privacy policy | Bundled in-app privacy screen, plus a URL you host for Play Console (draft text delivered in Phase 7) | Play requires both, even for apps that collect nothing. |
 | **D-35** | **Visual style** | **No Material You look.** Brim gets its own design system on Compose foundation: custom tokens, buttons, tab bar, cards and chips. Material 3 stays only as invisible plumbing where useful (e.g. text selection), never as the visible style. Supersedes D-32 and brief §5.1's MaterialExpressiveTheme and Expressive components. | Your call (2026-11-29) after rejecting the three Material 3 directions as generic. |
 | **D-36** | **Where design happens** | Visual design is done first as a Claude Design canvas. After you approve it, Compose reproduces it faithfully and Roborazzi screenshots in `docs/design/` record the result. Overrides brief §5.6's "design in Compose, not in a separate tool". | Your call (2026-11-29). |
+| D-37 | Font | Inter (variable, OFL 1.1), subset to Latin, replaces Roboto Flex. Tokens, motion, haptics and copy are specified in `docs/DESIGN.md`. | The approved Glass design is set in Inter. It's variable (weight and optical size) and has tabular figures for animated numbers. |
 
 ---
 
@@ -94,7 +95,7 @@ app/src/main/java/com/vipuljha/brim/
     datastore/      typed DataStore<UserSettings>
   reminders/        AlarmManager scheduler, receivers, channels, notification factory,
                     reliability status provider
-  designsystem/     BrimTheme (MaterialExpressiveTheme), tokens, Roboto Flex, components,
+  designsystem/     BrimTheme (custom, see DESIGN.md), tokens, Inter, components,
                     vessel (waves + AGSL + tilt), charts, icons
   ui/               MVI base, shared composables, formatters, permission helpers
   feature/
