@@ -77,6 +77,11 @@ Status: **approved 2026-11-28 (gate 0)**. Approved as written, plus the two amen
 | **D-35** | **Visual style** | **No Material You look.** Brim gets its own design system on Compose foundation: custom tokens, buttons, tab bar, cards and chips. Material 3 stays only as invisible plumbing where useful (e.g. text selection), never as the visible style. Supersedes D-32 and brief §5.1's MaterialExpressiveTheme and Expressive components. | Your call (2026-11-29) after rejecting the three Material 3 directions as generic. |
 | **D-36** | **Where design happens** | Visual design is done first as a Claude Design canvas. After you approve it, Compose reproduces it faithfully and Roborazzi screenshots in `docs/design/` record the result. Overrides brief §5.6's "design in Compose, not in a separate tool". | Your call (2026-11-29). |
 | D-37 | Font | Inter (variable, OFL 1.1), subset to Latin, replaces Roboto Flex. Tokens, motion, haptics and copy are specified in `docs/DESIGN.md`. | The approved Glass design is set in Inter. It's variable (weight and optical size) and has tabular figures for animated numbers. |
+| D-38 | Debug tools | The Design Lab joins through a Hilt multibinding (`Set<DebugPanel>`) bound only in the debug source set, so release builds contain none of it. The app-clock offset lives in a debug-only `debug_settings` store and reaches `DeviceClock` through an optional `ClockShift` binding; the alarm adapter converts back to system time. | Keeps debug code out of release without build flags in shared code. |
+| D-39 | Alarm channel | The Alarm style's channel id includes a hash of its sound and vibration (`reminder_alarm_<hash>`). | A channel's sound can't change after creation, so a new choice needs a new channel. |
+| D-40 | Answering reminders | `ReminderResponder` lives in `domain`, implemented by the reminders package. | The alert screen's ViewModel answers reminders without `feature` importing `reminders` (layer rule). |
+| D-41 | Due check | Scheduling keeps the one-minute lead from §5.4; the alarm handler checks what's due without it. | With the lead in both places, a firing alarm moved its own reminder a minute out every time, so scheduled reminders never posted. Found in Phase 7 on the release build. |
+| D-42 | Escalation ceiling | Nag escalation stops at full screen; it never switches a reminder to the ringing Alarm style. | An escalated alarm would ring insistently until the next nag with no timeout, and an alarm that rings should only come from choosing it. Supersedes the "→ alarm" step in §5.5. |
 
 ---
 
@@ -288,7 +293,7 @@ Debug-only values (clock offset) live in a separate `debug_settings` store that 
 **Nag mode** (off by default)
 - Re-alert after X min (15, 20 or 30). Up to N rounds (1–3, default 2). Optional escalation.
 - Round k fires at `lastAlertedAt + X`.
-- With escalation, the style steps heads-up → full-screen → alarm, and sticky styles step to full-screen. Any step whose permission isn't granted is skipped.
+- With escalation, heads-up and sticky styles step to full-screen, if that permission is granted. Escalation never reaches the Alarm style (D-42).
 - If round N goes unanswered for X more minutes, the event becomes `MISSED`. Any nag or re-peek time past the window end becomes "close as `MISSED` at window end" instead.
 
 **Pause and master switch**
