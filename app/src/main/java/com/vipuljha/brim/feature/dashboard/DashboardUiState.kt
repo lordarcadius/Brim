@@ -48,11 +48,11 @@ data class MonthStats(
     val days: ImmutableList<DayTotal>,
     val goalHitDays: Int,
     val daysSoFar: Int,
-    val averageMl: Int,
+    val averageMl: Int?,
     val totalMl: Int,
-    val bestDayMl: Int,
-    val bestDay: LocalDate,
-    val answeredPercent: Int
+    val bestDayMl: Int?,
+    val bestDay: LocalDate?,
+    val answeredPercent: Int?
 )
 
 @Immutable
@@ -66,12 +66,12 @@ data class AllTimeStats(
     val months: ImmutableList<Pair<YearMonth, Int>>,
     val goalHitDays: Int,
     val bestStreak: Int,
-    val bestStreakFrom: LocalDate,
-    val bestStreakTo: LocalDate,
-    val bestDayMl: Int,
-    val bestDay: LocalDate,
-    val responseMinutes: Int,
-    val answeredPercent: Int,
+    val bestStreakFrom: LocalDate?,
+    val bestStreakTo: LocalDate?,
+    val bestDayMl: Int?,
+    val bestDay: LocalDate?,
+    val responseMinutes: Int?,
+    val answeredPercent: Int?,
     val goals: ImmutableList<GoalPeriod>
 )
 

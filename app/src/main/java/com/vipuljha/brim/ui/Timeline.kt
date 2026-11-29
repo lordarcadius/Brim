@@ -90,7 +90,13 @@ fun TimelineRow(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(12.dp)
     ) {
-        BrimText(timeText(item.time), BrimTheme.type.caption, color = colors.ink2, modifier = Modifier.width(48.dp))
+        BrimText(
+            timeText(item.time),
+            BrimTheme.type.caption,
+            color = colors.ink2,
+            maxLines = 1,
+            modifier = Modifier.width(if (is24Hour()) 48.dp else 68.dp)
+        )
         Box(
             Modifier
                 .size(32.dp)

@@ -126,7 +126,8 @@ private fun weekLabel(start: LocalDate): String {
     val context = LocalContext.current
     val zone = java.time.ZoneOffset.UTC
     val from = start.atStartOfDay(zone).toInstant().toEpochMilli()
-    val to = start.plusDays(6).atStartOfDay(zone).toInstant().toEpochMilli()
+    // formatDateRange treats a midnight end as the day before, so end at noon on the last day.
+    val to = start.plusDays(6).atTime(12, 0).atZone(zone).toInstant().toEpochMilli()
     val flags =
         DateUtils.FORMAT_SHOW_DATE or DateUtils.FORMAT_ABBREV_MONTH or DateUtils.FORMAT_NO_YEAR or DateUtils.FORMAT_UTC
     return DateUtils.formatDateRange(context, from, to, flags)
@@ -461,19 +462,22 @@ private fun MonthContent(
     Tiles(
         wide,
         listOf(
-            Tile(stringResource(R.string.dash_daily_average), volumeText(month.averageMl, state.ounces)),
+            Tile(
+                stringResource(R.string.dash_daily_average),
+                month.averageMl?.let { volumeText(it, state.ounces) } ?: stringResource(R.string.dash_dash)
+            ),
             Tile(
                 stringResource(R.string.dash_month_total),
                 "${formatLitres(month.totalMl, locale)} ${stringResource(R.string.unit_litres)}"
             ),
             Tile(
                 stringResource(R.string.dash_best_day),
-                volumeText(month.bestDayMl, state.ounces),
-                shortDateText(month.bestDay)
+                month.bestDayMl?.let { volumeText(it, state.ounces) } ?: stringResource(R.string.dash_dash),
+                month.bestDay?.let { shortDateText(it) }
             ),
             Tile(
                 stringResource(R.string.dash_answered),
-                "${month.answeredPercent}%",
+                month.answeredPercent?.let { "$it%" } ?: stringResource(R.string.dash_dash),
                 stringResource(R.string.dash_answered_sub)
             )
         )
@@ -586,25 +590,30 @@ private fun AllTimeContent(
             Tile(
                 stringResource(R.string.dash_best_streak),
                 pluralStringResource(R.plurals.home_streak_days, all.bestStreak, all.bestStreak),
-                stringResource(
-                    R.string.dash_goal_range,
-                    all.bestStreakFrom.format(dayMonth),
-                    all.bestStreakTo.format(dayMonth)
-                )
+                if (all.bestStreakFrom != null && all.bestStreakTo != null) {
+                    stringResource(
+                        R.string.dash_goal_range,
+                        all.bestStreakFrom.format(dayMonth),
+                        all.bestStreakTo.format(dayMonth)
+                    )
+                } else {
+                    null
+                }
             ),
             Tile(
                 stringResource(R.string.dash_best_day),
-                volumeText(all.bestDayMl, state.ounces),
-                shortDateText(all.bestDay)
+                all.bestDayMl?.let { volumeText(it, state.ounces) } ?: stringResource(R.string.dash_dash),
+                all.bestDay?.let { shortDateText(it) }
             ),
             Tile(
                 stringResource(R.string.dash_response),
-                stringResource(R.string.dash_response_value, all.responseMinutes),
+                all.responseMinutes?.let { stringResource(R.string.dash_response_value, it) }
+                    ?: stringResource(R.string.dash_dash),
                 stringResource(R.string.dash_response_sub)
             ),
             Tile(
                 stringResource(R.string.dash_answered),
-                "${all.answeredPercent}%",
+                all.answeredPercent?.let { "$it%" } ?: stringResource(R.string.dash_dash),
                 stringResource(R.string.dash_answered_sub)
             )
         )

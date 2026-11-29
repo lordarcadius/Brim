@@ -64,16 +64,18 @@ fun ColumnScope.TimePickerContent(
             periodLabels = stringResource(R.string.time_am) to stringResource(R.string.time_pm)
         )
     }
-    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        BrimText(stringResource(R.string.time_common), BrimTheme.type.caption, color = BrimTheme.colors.ink2)
-        ChipGroup(
-            options = commonTimes.map { ChipOption(it, timeText(it)) },
-            selected = time,
-            onSelect = onTimeChange,
-            columns = commonTimes.size,
-            style = ChipStyle.Solid,
-            height = 44.dp
-        )
+    if (commonTimes.isNotEmpty()) {
+        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            BrimText(stringResource(R.string.time_common), BrimTheme.type.caption, color = BrimTheme.colors.ink2)
+            ChipGroup(
+                options = commonTimes.map { ChipOption(it, timeText(it)) },
+                selected = time,
+                onSelect = onTimeChange,
+                columns = commonTimes.size,
+                style = ChipStyle.Solid,
+                height = 44.dp
+            )
+        }
     }
     PrimaryButton(stringResource(R.string.time_set, timeText(time)), onSet, Modifier.fillMaxWidth())
     BrimTextButton(

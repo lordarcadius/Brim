@@ -122,7 +122,8 @@ private fun WaterDemo() {
             splashKey = splash,
             celebrateKey = celebrate,
             modifier = Modifier.fillMaxWidth().height(300.dp)
-        ) { onWater ->
+        ) { water ->
+            val onWater = water.covers(40.dp)
             BrimText(
                 "${(level * 100).roundToInt()}%",
                 BrimTheme.type.display,

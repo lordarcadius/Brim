@@ -219,7 +219,10 @@ private fun HeroCard(state: HomeUiState, modifier: Modifier) {
         splashKey = state.splashKey,
         celebrateKey = state.celebrateKey,
         initialLevel = state.initialLevel ?: state.level
-    ) { onWater ->
+    ) { water ->
+        // Each bottom line turns white once the water passes its middle (DESIGN.md §3.12).
+        val toGoOnWater = water.covers(53.dp)
+        val goalOnWater = water.covers(29.dp)
         Row(
             Modifier.fillMaxWidth().padding(start = 22.dp, end = 22.dp, top = 20.dp).clearAndSetSemantics {},
             horizontalArrangement = Arrangement.SpaceBetween,
@@ -249,7 +252,7 @@ private fun HeroCard(state: HomeUiState, modifier: Modifier) {
         }
         SplashChip(state)
         val bottomInk by animateColorAsState(
-            if (onWater) colors.onAccent else colors.ink,
+            if (toGoOnWater) colors.onAccent else colors.ink,
             BrimTheme.motion.effects.spec(),
             label = "bottomInk"
         )
@@ -280,7 +283,7 @@ private fun HeroCard(state: HomeUiState, modifier: Modifier) {
                     stringResource(R.string.home_goal_line, goal)
                 },
                 BrimTheme.type.caption.copy(fontWeight = FontWeight.Normal),
-                color = if (onWater) colors.onAccent.copy(alpha = 0.92f) else colors.ink2
+                color = if (goalOnWater) colors.onAccent.copy(alpha = 0.92f) else colors.ink2
             )
         }
     }

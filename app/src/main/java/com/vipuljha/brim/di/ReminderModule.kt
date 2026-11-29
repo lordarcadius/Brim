@@ -1,6 +1,9 @@
 package com.vipuljha.brim.di
 
+import com.vipuljha.brim.domain.DeviceStatusSource
 import com.vipuljha.brim.domain.ReminderScheduler
+import com.vipuljha.brim.reminders.AndroidDeviceStatusSource
+import dagger.Binds
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
@@ -13,7 +16,12 @@ object NoOpReminderScheduler : ReminderScheduler {
 
 @Module
 @InstallIn(SingletonComponent::class)
-object ReminderModule {
-    @Provides
-    fun reminderScheduler(): ReminderScheduler = NoOpReminderScheduler
+abstract class ReminderModule {
+    @Binds
+    abstract fun deviceStatus(source: AndroidDeviceStatusSource): DeviceStatusSource
+
+    companion object {
+        @Provides
+        fun reminderScheduler(): ReminderScheduler = NoOpReminderScheduler
+    }
 }

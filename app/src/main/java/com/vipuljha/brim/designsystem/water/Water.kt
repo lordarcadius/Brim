@@ -232,28 +232,26 @@ private fun DrawScope.drawWater(
         front,
         Brush.verticalGradient(listOf(colors.water1, colors.water2, colors.water3), startY = surface, endY = bottom)
     )
-    val deepTop = size.height - deepBand
-    if (deepBand > 0f) {
-        drawPath(
-            front,
-            Brush.verticalGradient(
-                0f to colors.waterDeep.copy(alpha = 0f),
-                0.43f to colors.waterDeep,
-                1f to colors.waterDeep,
-                startY = deepTop,
-                endY = size.height
-            )
-        )
-    }
     drawPath(
         front,
         Brush.verticalGradient(
             listOf(Color.White.copy(alpha = 0.45f), Color.White.copy(alpha = 0f)),
             startY = surface,
-            endY =
-                surface + 32.dp.toPx()
+            endY = surface + 32.dp.toPx()
         )
     )
+    // The deep band goes on last, over the sheen and the back wave, so bottom text always sits on deep blue.
+    if (deepBand > 0f) {
+        val deep = Brush.verticalGradient(
+            0f to colors.waterDeep.copy(alpha = 0f),
+            0.43f to colors.waterDeep,
+            1f to colors.waterDeep,
+            startY = size.height - deepBand,
+            endY = size.height
+        )
+        drawPath(back, deep)
+        drawPath(front, deep)
+    }
 
     caustics?.draw(this, front, surface, seconds, (if (colors.isDark) 0.06f else 0.05f) * motion.causticStrength)
 
@@ -290,6 +288,13 @@ private fun DrawScope.drawWater(
     }
 }
 
+/** How high the resting water stands in a vessel, so text over it can pick a readable color. */
+@androidx.compose.runtime.Immutable
+data class WaterDepth(val depth: Dp) {
+    /** True when the water rises above a point [fromBottom] up from the vessel's bottom. */
+    fun covers(fromBottom: Dp): Boolean = depth > fromBottom
+}
+
 /** The Home hero: glass card with water (DESIGN.md §3.12). Text goes in [content]. */
 @Composable
 fun WaterCard(
@@ -299,16 +304,13 @@ fun WaterCard(
     splashKey: Int = 0,
     celebrateKey: Int = 0,
     initialLevel: Float = level,
-    content: @Composable BoxScope.(textOnWater: Boolean) -> Unit
+    content: @Composable BoxScope.(water: WaterDepth) -> Unit
 ) {
     GlassBox(modifier, shape = BrimShapes.hero) {
         BoxWithConstraints(Modifier.fillMaxSize()) {
-            val onWater = isTextOnWater(
-                surfaceY(level, maxHeight.value, WATER_TEXT_ZONE_DP),
-                maxHeight.value
-            )
+            val depth = maxHeight.value - surfaceY(level, maxHeight.value, WATER_TEXT_ZONE_DP)
             WaterLayers(level = level, splashKey = splashKey, celebrateKey = celebrateKey, initialLevel = initialLevel)
-            content(onWater)
+            content(WaterDepth(depth.dp))
         }
     }
 }

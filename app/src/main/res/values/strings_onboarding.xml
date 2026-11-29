@@ -37,8 +37,8 @@
     <string name="tag_recommended">Recommended</string>
     <string name="wake_time_title">Wake-up time</string>
     <string name="wake_time_body">Reminders start at this time.</string>
-    <string name="bed_time_title" tools:ignore="UnusedResources">Bedtime</string>
-    <string name="bed_time_body" tools:ignore="UnusedResources">The last reminder comes no later than this.</string>
+    <string name="bed_time_title">Bedtime</string>
+    <string name="bed_time_body">The last reminder comes no later than this.</string>
 
     <string name="onb_permissions_title">Make sure reminders reach you</string>
     <string name="onb_permissions_body">Three quick steps. You can skip any of them and come back later.</string>
