@@ -82,11 +82,8 @@ class RoomRepositoriesTest {
         intake.add(intakeEntry(ml = 330, timestamp = at(day(11, 29), 15)))
 
         val today = DateRange(day(11, 29), day(11, 29))
-        assertThat(
-            intake.observeEntries(today).first().map {
-                it.amount
-            }
-        ).containsExactly(Volume(250), Volume(330)).inOrder()
+        val todaysAmounts = intake.observeEntries(today).first().map { it.amount }
+        assertThat(todaysAmounts).containsExactly(Volume(250), Volume(330)).inOrder()
         assertThat(intake.observeAllEntries().first().map { it.amount.ml }).containsExactly(330, 250, 500).inOrder()
         assertThat(intake.observeTotal(day(11, 29)).first()).isEqualTo(Volume(580))
         assertThat(intake.latest()!!.amount).isEqualTo(Volume(330))

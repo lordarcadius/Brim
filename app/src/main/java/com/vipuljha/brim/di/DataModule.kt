@@ -5,6 +5,7 @@ import androidx.datastore.core.DataStore
 import androidx.datastore.dataStoreFile
 import androidx.room3.Room
 import com.vipuljha.brim.data.DeviceClock
+import com.vipuljha.brim.data.backup.JsonUserDataRepository
 import com.vipuljha.brim.data.database.BrimDatabase
 import com.vipuljha.brim.data.database.GoalChangeDao
 import com.vipuljha.brim.data.database.IntakeDao
@@ -22,6 +23,7 @@ import com.vipuljha.brim.domain.IntakeRepository
 import com.vipuljha.brim.domain.ReminderEventRepository
 import com.vipuljha.brim.domain.SettingsRepository
 import com.vipuljha.brim.domain.TransactionRunner
+import com.vipuljha.brim.domain.UserDataRepository
 import com.vipuljha.brim.model.UserSettings
 import dagger.Binds
 import dagger.Module
@@ -79,6 +81,9 @@ interface RepositoryModule {
 
     @Binds
     fun settingsRepository(impl: DataStoreSettingsRepository): SettingsRepository
+
+    @Binds
+    fun userDataRepository(impl: JsonUserDataRepository): UserDataRepository
 
     @Binds
     fun transactionRunner(impl: RoomTransactionRunner): TransactionRunner
