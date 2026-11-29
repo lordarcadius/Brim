@@ -94,7 +94,17 @@ data class AllTimeStats(
     /** Calendar days from the first day of use to today, inclusive. */
     val daysTracked: Int,
     val total: Volume,
-    val period: PeriodStats?,
     val monthlyAverages: List<MonthlyAverage>,
     val goalHistory: List<GoalPeriod>
+)
+
+/** Everything a dashboard range shows. Reminder and hour numbers cover the same range as [period]. */
+data class DashboardStats(
+    val today: LocalDate,
+    val period: PeriodStats,
+    val streaks: Streaks,
+    val hours: HourDistribution,
+    val reminders: ReminderStats,
+    val heatmap: List<HeatmapDay>,
+    val allTime: AllTimeStats
 )
