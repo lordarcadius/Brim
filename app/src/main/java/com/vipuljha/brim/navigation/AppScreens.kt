@@ -39,22 +39,23 @@ object AppScreens : BrimScreens {
 
     @Composable
     override fun Reminders(navigator: Navigator) = RemindersRoute(
-        onBack = { navigator.back() },
+        onBack = { navigator.back(BrimKey.Reminders) },
         onOpenStyle = { navigator.open(BrimKey.ReminderStyle) },
         onOpenReliability = { navigator.open(BrimKey.Reliability) }
     )
 
     @Composable
-    override fun ReminderStyle(navigator: Navigator) = ReminderStyleRoute(onBack = { navigator.back() })
+    override fun ReminderStyle(navigator: Navigator) =
+        ReminderStyleRoute(onBack = { navigator.back(BrimKey.ReminderStyle) })
 
     @Composable
-    override fun Reliability(navigator: Navigator) = ReliabilityRoute(onBack = { navigator.back() })
+    override fun Reliability(navigator: Navigator) = ReliabilityRoute(onBack = { navigator.back(BrimKey.Reliability) })
 
     @Composable
-    override fun Privacy(navigator: Navigator) = PrivacyScreen(onBack = { navigator.back() })
+    override fun Privacy(navigator: Navigator) = PrivacyScreen(onBack = { navigator.back(BrimKey.Privacy) })
 
     @Composable
     override fun DesignLab(navigator: Navigator) {
-        LocalDesignLab.current?.Content(onBack = { navigator.back() })
+        LocalDesignLab.current?.Content(onBack = { navigator.back(BrimKey.DesignLab) })
     }
 }

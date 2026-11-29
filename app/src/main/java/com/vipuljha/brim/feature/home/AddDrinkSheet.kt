@@ -29,6 +29,7 @@ import com.vipuljha.brim.designsystem.components.pressable
 import com.vipuljha.brim.designsystem.icons.BrimIcons
 import com.vipuljha.brim.designsystem.theme.BrimShapes
 import com.vipuljha.brim.designsystem.theme.BrimTheme
+import com.vipuljha.brim.ui.VolumeStepper
 import com.vipuljha.brim.ui.amountText
 import com.vipuljha.brim.ui.timeText
 import com.vipuljha.brim.ui.unitLabel
@@ -55,17 +56,16 @@ fun ColumnScope.AddDrinkContent(
     onWhenClick: () -> Unit,
     onAdd: () -> Unit
 ) {
-    val step = volumeText(50, state.ounces)
-    Stepper(
-        value = state.amountMl,
-        valueText = amountText(state.amountMl, state.ounces),
-        unit = unitLabel(state.ounces),
-        onValueChange = onAmountChange,
-        step = 50,
-        min = 50,
-        max = 1000,
-        decreaseLabel = stringResource(R.string.amount_less, step),
-        increaseLabel = stringResource(R.string.amount_more, step)
+    VolumeStepper(
+        ml = state.amountMl,
+        ounces = state.ounces,
+        onChange = onAmountChange,
+        mlStep = 50,
+        ozStep = 1,
+        minMl = 50,
+        maxMl = 1000,
+        lessLabel = R.string.amount_less,
+        moreLabel = R.string.amount_more
     )
     AmountSlider(
         value = state.amountMl,

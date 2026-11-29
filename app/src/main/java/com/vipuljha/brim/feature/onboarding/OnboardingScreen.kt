@@ -63,6 +63,7 @@ import com.vipuljha.brim.designsystem.theme.BrimShapes
 import com.vipuljha.brim.designsystem.theme.BrimTheme
 import com.vipuljha.brim.designsystem.water.WaterLayers
 import com.vipuljha.brim.ui.StandardIntervals
+import com.vipuljha.brim.ui.VolumeStepper
 import com.vipuljha.brim.ui.amountText
 import com.vipuljha.brim.ui.intervalLabel
 import com.vipuljha.brim.ui.reminderSummary
@@ -228,16 +229,16 @@ private fun Goal(state: OnboardingUiState, onIntent: (OnboardingIntent) -> Unit)
             stringResource(R.string.onb_goal_body, volumeText(2000, state.ounces))
         )
         GlassCard(shape = BrimShapes.cardL, padding = PaddingValues(18.dp)) {
-            Stepper(
-                value = state.goalMl,
-                valueText = amountText(state.goalMl, state.ounces),
-                unit = unitLabel(state.ounces),
-                onValueChange = { onIntent(OnboardingIntent.SetGoal(it)) },
-                step = 250,
-                min = 500,
-                max = 6000,
-                decreaseLabel = stringResource(R.string.onb_goal_less, step),
-                increaseLabel = stringResource(R.string.onb_goal_more, step)
+            VolumeStepper(
+                ml = state.goalMl,
+                ounces = state.ounces,
+                onChange = { onIntent(OnboardingIntent.SetGoal(it)) },
+                mlStep = 250,
+                ozStep = 8,
+                minMl = 500,
+                maxMl = 6000,
+                lessLabel = R.string.onb_goal_less,
+                moreLabel = R.string.onb_goal_more
             )
             val glasses = (state.goalMl / state.glassMl.coerceAtLeast(1))
             BrimText(

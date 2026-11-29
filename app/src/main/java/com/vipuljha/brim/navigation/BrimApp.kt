@@ -103,7 +103,9 @@ interface BrimScreens {
 class Navigator(private val backStack: NavBackStack<NavKey>) {
     fun open(key: BrimKey) = backStack.push(key)
 
-    fun back() {
+    /** With [from], pops only if that screen is still on top, so a double tap can't pop two screens. */
+    fun back(from: NavKey? = null) {
+        if (from != null && backStack.lastOrNull() != from) return
         if (backStack.size > 1) backStack.removeAt(backStack.lastIndex)
     }
 

@@ -22,6 +22,7 @@ data class OutcomeCounts(val drank: Int, val snoozed: Int, val missed: Int) {
 data class WeekStats(
     val start: LocalDate,
     val isCurrent: Boolean,
+    val today: LocalDate,
     val canGoBack: Boolean,
     val days: ImmutableList<DayTotal>,
     val averageMl: Int?,
@@ -110,6 +111,7 @@ object DashboardSamples {
         week = WeekStats(
             start = monday,
             isCurrent = true,
+            today = today,
             canGoBack = true,
             days = listOf(2100, 2050, 2300, 1900, 2150, 2020, null).mapIndexed { i, v ->
                 DayTotal(monday.plusDays(i.toLong()), v, 2000)
@@ -134,6 +136,7 @@ object DashboardSamples {
         week = WeekStats(
             start = monday,
             isCurrent = true,
+            today = today,
             canGoBack = false,
             days = listOf(null, null, null, null, null, 1750, 750).mapIndexed { i, v ->
                 DayTotal(monday.plusDays(i.toLong()), v, 2000)

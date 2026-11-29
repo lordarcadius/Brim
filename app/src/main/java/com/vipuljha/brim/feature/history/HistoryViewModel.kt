@@ -18,6 +18,7 @@ import com.vipuljha.brim.ui.mvi.MviViewModel
 import dagger.hilt.android.lifecycle.HiltViewModel
 import java.time.Clock
 import java.time.LocalDate
+import java.time.LocalDateTime
 import java.time.LocalTime
 import javax.inject.Inject
 import kotlinx.collections.immutable.toImmutableList
@@ -131,7 +132,12 @@ class HistoryViewModel @Inject constructor(
     private fun save() {
         val edit = local.value.edit ?: return
         local.update { it.copy(edit = null) }
-        viewModelScope.launch { editIntake(edit.id, Volume(edit.amountMl), edit.date, edit.time) }
+        // A drink can't be moved into the future; a time ahead of now saves as now.
+        val now = clock.instant().atZone(clock.zone).withSecond(0).withNano(0)
+        val future = LocalDateTime.of(edit.date, edit.time) > now.toLocalDateTime()
+        val date = if (future) now.toLocalDate() else edit.date
+        val time = if (future) now.toLocalTime() else edit.time
+        viewModelScope.launch { editIntake(edit.id, Volume(edit.amountMl), date, time) }
     }
 
     private fun delete(id: Long) {

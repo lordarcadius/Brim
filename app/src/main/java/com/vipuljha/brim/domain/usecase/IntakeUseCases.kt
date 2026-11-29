@@ -45,8 +45,11 @@ class LogIntake @Inject constructor(
 
 /** Takes back a drink right after logging it. A reminder it answered stays answered. */
 class UndoLog @Inject constructor(private val intake: IntakeRepository, private val scheduler: ReminderScheduler) {
-    suspend operator fun invoke(entryId: Long): Boolean {
-        intake.get(entryId) ?: return false
+    /** With [amount] and [at], only deletes the drink if it's still exactly as logged (not edited since). */
+    suspend operator fun invoke(entryId: Long, amount: Volume? = null, at: Instant? = null): Boolean {
+        val entry = intake.get(entryId) ?: return false
+        if (amount != null && entry.amount != amount) return false
+        if (at != null && entry.timestamp != at) return false
         intake.delete(entryId)
         scheduler.reschedule()
         return true

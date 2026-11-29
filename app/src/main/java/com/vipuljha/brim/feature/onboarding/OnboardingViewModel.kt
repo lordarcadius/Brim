@@ -1,5 +1,6 @@
 package com.vipuljha.brim.feature.onboarding
 
+import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.viewModelScope
 import com.vipuljha.brim.domain.DeviceStatusSource
 import com.vipuljha.brim.domain.usecase.SetGoal
@@ -48,9 +49,11 @@ private data class Asked(
 class OnboardingViewModel @Inject constructor(
     private val updateSettings: UpdateSettings,
     private val setGoal: SetGoal,
-    private val device: DeviceStatusSource
+    private val device: DeviceStatusSource,
+    private val saved: SavedStateHandle
 ) : MviViewModel<OnboardingUiState, OnboardingIntent, OnboardingEffect>() {
-    private val choices = MutableStateFlow(OnboardingUiState())
+    // Kept in saved state: step 3 sends people to system settings, where Android may stop the app.
+    private val choices = MutableStateFlow(restore(saved))
     private val asked = MutableStateFlow(Asked())
 
     override val state: StateFlow<OnboardingUiState> = combine(choices, asked, device.status) {
@@ -106,9 +109,14 @@ class OnboardingViewModel @Inject constructor(
         }
     }
 
-    fun setWake(time: LocalTime) = choices.update { it.copy(wake = time) }
+    init {
+        viewModelScope.launch { choices.collect { save(saved, it) } }
+    }
 
-    fun setBed(time: LocalTime) = choices.update { it.copy(bed = time) }
+    // Equal times would make a 24-hour window, with reminders all night.
+    fun setWake(time: LocalTime) = choices.update { if (time == it.bed) it else it.copy(wake = time) }
+
+    fun setBed(time: LocalTime) = choices.update { if (time == it.wake) it else it.copy(bed = time) }
 
     fun refreshDevice() = device.refresh()
 
@@ -158,3 +166,37 @@ class OnboardingViewModel @Inject constructor(
         else -> PermissionStatus.NotAsked
     }
 }
+
+private fun restore(saved: SavedStateHandle): OnboardingUiState {
+    val defaults = OnboardingUiState()
+    return OnboardingUiState(
+        step = saved.get<String>(KEY_STEP)?.let(OnboardingStep::valueOf) ?: defaults.step,
+        goalMl = saved[KEY_GOAL] ?: defaults.goalMl,
+        glassMl = saved[KEY_GLASS] ?: defaults.glassMl,
+        ounces = saved[KEY_OUNCES] ?: defaults.ounces,
+        wake = saved.get<Int>(KEY_WAKE)?.let { LocalTime.ofSecondOfDay(it * 60L) } ?: defaults.wake,
+        bed = saved.get<Int>(KEY_BED)?.let { LocalTime.ofSecondOfDay(it * 60L) } ?: defaults.bed,
+        intervalMinutes = saved[KEY_INTERVAL] ?: defaults.intervalMinutes,
+        style = saved.get<String>(KEY_STYLE)?.let(StartStyle::valueOf) ?: defaults.style
+    )
+}
+
+private fun save(saved: SavedStateHandle, c: OnboardingUiState) {
+    saved[KEY_STEP] = c.step.name
+    saved[KEY_GOAL] = c.goalMl
+    saved[KEY_GLASS] = c.glassMl
+    saved[KEY_OUNCES] = c.ounces
+    saved[KEY_WAKE] = c.wake.toSecondOfDay() / 60
+    saved[KEY_BED] = c.bed.toSecondOfDay() / 60
+    saved[KEY_INTERVAL] = c.intervalMinutes
+    saved[KEY_STYLE] = c.style.name
+}
+
+private const val KEY_STEP = "step"
+private const val KEY_GOAL = "goal"
+private const val KEY_GLASS = "glass"
+private const val KEY_OUNCES = "ounces"
+private const val KEY_WAKE = "wake"
+private const val KEY_BED = "bed"
+private const val KEY_INTERVAL = "interval"
+private const val KEY_STYLE = "style"

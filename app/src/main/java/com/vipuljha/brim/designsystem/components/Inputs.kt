@@ -37,6 +37,7 @@ import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.semantics.CustomAccessibilityAction
 import androidx.compose.ui.semantics.ProgressBarRangeInfo
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -48,6 +49,7 @@ import androidx.compose.ui.semantics.setProgress
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.vipuljha.brim.designsystem.theme.BrimElevation
@@ -75,6 +77,7 @@ fun AmountSlider(
     val haptics = LocalHapticFeedback.current
     val current by rememberUpdatedState(value)
     val change by rememberUpdatedState(onValueChange)
+    val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
     fun set(next: Int) {
         if (next != current) {
             haptics.performHapticFeedback(HapticFeedbackType.SegmentFrequentTick)
@@ -95,13 +98,13 @@ fun AmountSlider(
                         true
                     }
                 }
-                .pointerInput(min, max, step) {
-                    fun at(x: Float) = snapToStep(min + (x / size.width) * (max - min), step, min, max)
-                    detectTapGestures { set(at(it.x)) }
+                .pointerInput(min, max, step, rtl) {
+                    detectTapGestures { set(sliderValue(it.x, size.width, rtl, min, max, step)) }
                 }
-                .pointerInput(min, max, step) {
-                    fun at(x: Float) = snapToStep(min + (x / size.width) * (max - min), step, min, max)
-                    detectHorizontalDragGestures { change, _ -> set(at(change.position.x)) }
+                .pointerInput(min, max, step, rtl) {
+                    detectHorizontalDragGestures { change, _ ->
+                        set(sliderValue(change.position.x, size.width, rtl, min, max, step))
+                    }
                 }
         ) {
             val fraction = (value - min).toFloat() / (max - min)
@@ -235,7 +238,7 @@ fun TimeWheel(
 ) {
     val colors = BrimTheme.colors
     val minutes = minuteWheelValues()
-    val minuteIndex = minutes.indexOfFirst { it >= minute }.let { if (it < 0) minutes.lastIndex else it }
+    val minuteIndex = minutes.indexOfLast { it <= minute }.coerceAtLeast(0)
     val hours = hourWheelValues(is24Hour)
     val hourIndex = if (is24Hour) hour else hours.indexOf(hour % 12 + if (hour % 12 == 0) 12 else 0).coerceAtLeast(0)
     val pm = hour >= 12
@@ -323,7 +326,15 @@ private fun Wheel(
         }.distinctUntilChanged().collect { haptics.performHapticFeedback(HapticFeedbackType.SegmentFrequentTick) }
     }
     LaunchedEffect(state) {
-        snapshotFlow { state.isScrollInProgress }.collect { scrolling -> if (!scrolling) select(center) }
+        // Only a scroll the user made counts; opening the wheel must not change the value.
+        var scrolled = false
+        snapshotFlow { state.isScrollInProgress }.collect { scrolling ->
+            if (scrolling) {
+                scrolled = true
+            } else if (scrolled) {
+                select(center)
+            }
+        }
     }
     LaunchedEffect(selectedIndex) {
         if (!state.isScrollInProgress && center != selectedIndex) state.animateScrollToItem(selectedIndex)
@@ -384,4 +395,10 @@ private fun Wheel(
             }
         }
     }
+}
+
+/** The value under a touch at [x]; the track runs right to left in RTL layouts. */
+private fun sliderValue(x: Float, width: Int, rtl: Boolean, min: Int, max: Int, step: Int): Int {
+    val fraction = ((if (rtl) width - x else x) / width).coerceIn(0f, 1f)
+    return snapToStep(min + fraction * (max - min), step, min, max)
 }

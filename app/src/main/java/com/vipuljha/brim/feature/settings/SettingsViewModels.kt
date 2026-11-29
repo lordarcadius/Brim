@@ -23,6 +23,7 @@ import com.vipuljha.brim.model.UserSettings
 import com.vipuljha.brim.model.Volume
 import com.vipuljha.brim.model.VolumeUnit
 import com.vipuljha.brim.model.needsFullScreen
+import com.vipuljha.brim.model.quickAmountsMl
 import com.vipuljha.brim.ui.mvi.MviViewModel
 import dagger.hilt.android.lifecycle.HiltViewModel
 import java.time.Clock
@@ -111,7 +112,7 @@ class SettingsViewModel @Inject constructor(
             reliabilityIssues = status.issueCount(s.alerts.style),
             goalMl = goal.ml,
             glassMl = s.glassSize.ml,
-            quickAmountsMl = s.quickAddSizes.map { it.ml }.filter { it != s.glassSize.ml }.take(3).toImmutableList(),
+            quickAmountsMl = s.quickAmountsMl.toImmutableList(),
             ounces = s.unit == VolumeUnit.FL_OZ,
             theme = when (s.theme) {
                 ThemeMode.SYSTEM -> ThemeChoice.Automatic
@@ -326,6 +327,8 @@ class RemindersViewModel @Inject constructor(
     }
 
     fun setTime(start: Boolean, time: LocalTime) = schedule {
+        // Equal times would make a 24-hour window, with reminders all night.
+        if (time == (if (start) it.window.end else it.window.start)) return@schedule it
         it.copy(window = if (start) ActiveWindow(time, it.window.end) else ActiveWindow(it.window.start, time))
     }
 
@@ -353,10 +356,14 @@ class RemindersViewModel @Inject constructor(
 
         is PauseState.Until -> if (!pause.isActiveAt(now)) {
             null
-        } else if (pause.until.atZone(clock.zone).toLocalDate() == now.atZone(clock.zone).toLocalDate()) {
-            PauseEnd.At(pause.until.atZone(clock.zone).toLocalTime())
         } else {
-            PauseEnd.Tomorrow
+            val end = pause.until.atZone(clock.zone)
+            val today = now.atZone(clock.zone).toLocalDate()
+            when (end.toLocalDate()) {
+                today -> PauseEnd.At(end.toLocalTime())
+                today.plusDays(1) -> PauseEnd.Tomorrow
+                else -> PauseEnd.OnDay(end.dayOfWeek)
+            }
         }
     }
 }

@@ -1,5 +1,6 @@
 package com.vipuljha.brim.feature.onboarding
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -30,6 +31,8 @@ fun OnboardingRoute(onFinished: () -> Unit, viewModel: OnboardingViewModel = hil
     val permissionReturn = rememberPermissionReturn(state.permissions.grantedCount)
 
     OnResume { viewModel.refreshDevice() }
+    // Back steps back through the setup; only the first step leaves the app.
+    BackHandler(enabled = state.step != OnboardingStep.Welcome) { viewModel.onIntent(OnboardingIntent.Back) }
     CollectEffects(viewModel.effects) { effect ->
         if (effect !is OnboardingEffect.PickTime && effect != OnboardingEffect.Finished) permissionReturn()
         when (effect) {
@@ -63,7 +66,8 @@ fun OnboardingRoute(onFinished: () -> Unit, viewModel: OnboardingViewModel = hil
             onSet = {
                 if (wake) viewModel.setWake(time) else viewModel.setBed(time)
                 dismiss()
-            }
+            },
+            error = if (time == (if (wake) state.bed else state.wake)) stringResource(R.string.time_same) else null
         )
     }
 }

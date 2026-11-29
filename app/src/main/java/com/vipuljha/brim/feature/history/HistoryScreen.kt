@@ -70,6 +70,7 @@ import com.vipuljha.brim.ui.SwipeToDelete
 import com.vipuljha.brim.ui.TimelineDivider
 import com.vipuljha.brim.ui.TimelineItem
 import com.vipuljha.brim.ui.TimelineRow
+import com.vipuljha.brim.ui.VolumeStepper
 import com.vipuljha.brim.ui.amountText
 import com.vipuljha.brim.ui.dayHeaderText
 import com.vipuljha.brim.ui.timeText
@@ -368,17 +369,16 @@ fun ColumnScope.EditDrinkContent(
     sideBySideButtons: Boolean = false
 ) {
     val colors = BrimTheme.colors
-    val step = volumeText(50, ounces)
-    Stepper(
-        value = edit.amountMl,
-        valueText = amountText(edit.amountMl, ounces),
-        unit = unitLabel(ounces),
-        onValueChange = { onIntent(HistoryIntent.SetAmount(it)) },
-        step = 50,
-        min = 50,
-        max = 2000,
-        decreaseLabel = stringResource(R.string.amount_less, step),
-        increaseLabel = stringResource(R.string.amount_more, step)
+    VolumeStepper(
+        ml = edit.amountMl,
+        ounces = ounces,
+        onChange = { onIntent(HistoryIntent.SetAmount(it)) },
+        mlStep = 50,
+        ozStep = 1,
+        minMl = 50,
+        maxMl = 2000,
+        lessLabel = R.string.amount_less,
+        moreLabel = R.string.amount_more
     )
     Column(
         Modifier

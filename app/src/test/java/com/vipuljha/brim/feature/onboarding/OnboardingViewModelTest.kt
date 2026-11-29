@@ -1,5 +1,6 @@
 package com.vipuljha.brim.feature.onboarding
 
+import androidx.lifecycle.SavedStateHandle
 import app.cash.turbine.test
 import com.google.common.truth.Truth.assertThat
 import com.vipuljha.brim.model.AlertStyle
@@ -12,6 +13,7 @@ import com.vipuljha.brim.testing.TestGraph
 import java.time.Duration
 import java.time.LocalTime
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.runTest
 import org.junit.Rule
 import org.junit.Test
@@ -21,7 +23,24 @@ class OnboardingViewModelTest {
     val main = MainDispatcherRule()
 
     private val graph = TestGraph(UserSettings(onboardingCompleted = false))
-    private val vm by lazy { OnboardingViewModel(graph.updateSettings, graph.setGoal, graph.device) }
+    private val saved = SavedStateHandle()
+    private val vm by lazy { OnboardingViewModel(graph.updateSettings, graph.setGoal, graph.device, saved) }
+
+    @Test
+    fun choicesSurviveTheProcessBeingKilled() = runTest {
+        vm.onIntent(OnboardingIntent.Next)
+        vm.onIntent(OnboardingIntent.SetGoal(2500))
+        vm.setWake(LocalTime.of(6, 45))
+        vm.onIntent(OnboardingIntent.SetStyle(StartStyle.Alarm))
+        advanceUntilIdle()
+
+        val restored = OnboardingViewModel(graph.updateSettings, graph.setGoal, graph.device, saved).state.value
+
+        assertThat(restored.step).isEqualTo(OnboardingStep.Goal)
+        assertThat(restored.goalMl).isEqualTo(2500)
+        assertThat(restored.wake).isEqualTo(LocalTime.of(6, 45))
+        assertThat(restored.style).isEqualTo(StartStyle.Alarm)
+    }
 
     @Test
     fun stepsMoveForwardAndBack() = runTest {
@@ -78,5 +97,12 @@ class OnboardingViewModelTest {
             vm.onIntent(OnboardingIntent.PickWake)
             assertThat(awaitItem()).isEqualTo(OnboardingEffect.PickTime(wake = true))
         }
+    }
+
+    @Test
+    fun wakeAndBedTimesCantBeTheSame() = runTest {
+        vm.setBed(vm.state.value.wake)
+
+        assertThat(vm.state.value.bed).isNotEqualTo(vm.state.value.wake)
     }
 }

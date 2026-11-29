@@ -8,6 +8,7 @@ import com.vipuljha.brim.testing.intakeEntry
 import com.vipuljha.brim.ui.TimelineItem
 import java.time.LocalTime
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.runTest
 import org.junit.Rule
 import org.junit.Test
@@ -83,5 +84,18 @@ class HistoryViewModelTest {
         vm.onIntent(HistoryIntent.LogGlass(250))
 
         assertThat(graph.intake.entries.value.single().amount).isEqualTo(Volume(250))
+    }
+
+    @Test
+    fun editingADrinkIntoTheFutureSavesItAtNowInsteadOfCrashing() = runTest {
+        seed()
+        vm.state.first { it != null && it.days.isNotEmpty() }
+
+        vm.onIntent(HistoryIntent.OpenDrink(1))
+        vm.setTime(graph.clock.instant().atZone(graph.clock.zone).toLocalTime().plusHours(3))
+        vm.onIntent(HistoryIntent.Save)
+        advanceUntilIdle()
+
+        assertThat(graph.intake.entries.value.single().timestamp).isAtMost(graph.clock.instant())
     }
 }

@@ -25,7 +25,10 @@ class ClockCurrentDay @Inject constructor(private val clock: Clock) : CurrentDay
             val now = ZonedDateTime.now(clock)
             emit(now.toLocalDate())
             val midnight = now.toLocalDate().plusDays(1).atStartOfDay(now.zone)
-            delay(Duration.between(now, midnight).toMillis().coerceAtLeast(1))
+            // A long delay can oversleep (it stops while the phone sleeps), so check at least each minute.
+            delay(Duration.between(now, midnight).toMillis().coerceIn(1, MAX_WAIT_MILLIS))
         }
     }.distinctUntilChanged()
 }
+
+private const val MAX_WAIT_MILLIS = 60_000L

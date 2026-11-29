@@ -10,6 +10,8 @@ import com.vipuljha.brim.testing.MainDispatcherRule
 import com.vipuljha.brim.testing.TestGraph
 import java.time.Instant
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.test.advanceTimeBy
+import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.runTest
 import org.junit.Rule
 import org.junit.Test
@@ -144,5 +146,59 @@ class HomeViewModelTest {
         val vm = viewModel(graph)
 
         assertThat(vm.state.first { it != null }!!.quickAmountsMl).containsExactly(150, 330, 500).inOrder()
+    }
+
+    @Test
+    fun aDrinkTimedInTheFutureIsLoggedAtNowInsteadOfCrashing() = runTest {
+        val graph = TestGraph()
+        val vm = viewModel(graph)
+
+        vm.addDrink(250, graph.clock.instant().plusSeconds(120))
+        advanceUntilIdle()
+
+        assertThat(graph.intake.entries.value.single().timestamp).isEqualTo(graph.clock.instant())
+    }
+
+    @Test
+    fun undoExpiresEvenWhenHomeIsNotOnScreen() = runTest {
+        val graph = TestGraph()
+        val vm = viewModel(graph)
+        vm.state.test {
+            skipItems(1)
+            vm.onIntent(HomeIntent.Log(250))
+            assertThat(expectMostRecentItem()!!.undoMl).isEqualTo(250)
+            advanceTimeBy(5_001)
+            assertThat(expectMostRecentItem()!!.undoMl).isNull()
+            cancelAndIgnoreRemainingEvents()
+        }
+    }
+
+    @Test
+    fun undoLeavesADrinkThatWasEditedSince() = runTest {
+        val graph = TestGraph()
+        val vm = viewModel(graph)
+        vm.state.test {
+            skipItems(1)
+            vm.onIntent(HomeIntent.Log(250))
+            expectMostRecentItem()
+            graph.intake.entries.value = graph.intake.entries.value.map { it.copy(amount = Volume(500)) }
+            vm.onIntent(HomeIntent.Undo)
+            cancelAndIgnoreRemainingEvents()
+        }
+        assertThat(graph.intake.entries.value.single().amount).isEqualTo(Volume(500))
+    }
+
+    @Test
+    fun quickAmountsStayThreeWhenOneMatchesTheGlass() = runTest {
+        val graph = TestGraph(
+            UserSettings(
+                onboardingCompleted = true,
+                glassSize = Volume(330),
+                quickAddSizes = listOf(150, 330, 500).map(::Volume)
+            )
+        )
+        val vm = viewModel(graph)
+
+        assertThat(vm.state.first { it != null }!!.quickAmountsMl).containsExactly(150, 250, 500).inOrder()
     }
 }

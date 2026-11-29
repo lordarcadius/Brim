@@ -11,6 +11,7 @@ import com.vipuljha.brim.R
 import com.vipuljha.brim.ui.format.formatAmount
 import com.vipuljha.brim.ui.format.formatTime
 import com.vipuljha.brim.ui.format.splitDuration
+import java.time.DayOfWeek
 import java.time.LocalDate
 import java.time.LocalTime
 import java.time.format.DateTimeFormatter
@@ -66,3 +67,7 @@ fun shortDateText(date: LocalDate): String {
     val pattern = DateFormat.getBestDateTimePattern(locale, "EEEdMMM")
     return date.format(DateTimeFormatter.ofPattern(pattern, locale))
 }
+
+/** "Monday", in the user's language. */
+@Composable
+fun dayName(day: DayOfWeek): String = day.getDisplayName(java.time.format.TextStyle.FULL, currentLocale())

@@ -70,16 +70,12 @@ fun HomeRoute(onOpenReminders: () -> Unit, onOpenHistory: () -> Unit, viewModel:
 
     val current = state ?: return Box(Modifier.fillMaxSize())
     // Undo stays as long as the user's accessibility timeout asks for (DESIGN.md §3.15).
-    LaunchedEffect(current.undoMl, current.splashKey) {
-        if (current.undoMl != null) {
-            val accessibility = context.getSystemService(AccessibilityManager::class.java)
-            val timeout = accessibility?.getRecommendedTimeoutMillis(
-                5_000,
-                AccessibilityManager.FLAG_CONTENT_CONTROLS or AccessibilityManager.FLAG_CONTENT_TEXT
-            ) ?: 5_000
-            delay(timeout.toLong())
-            viewModel.onIntent(HomeIntent.DismissUndo)
-        }
+    LaunchedEffect(viewModel) {
+        val accessibility = context.getSystemService(AccessibilityManager::class.java)
+        viewModel.undoTimeoutMillis = accessibility?.getRecommendedTimeoutMillis(
+            5_000,
+            AccessibilityManager.FLAG_CONTENT_CONTROLS or AccessibilityManager.FLAG_CONTENT_TEXT
+        )?.toLong() ?: 5_000L
     }
 
     // Goal reached: Confirm, then two ticks as the droplets burst (DESIGN.md §5).

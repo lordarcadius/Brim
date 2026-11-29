@@ -12,18 +12,23 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.vipuljha.brim.R
@@ -48,7 +53,8 @@ fun ColumnScope.TimePickerContent(
     time: LocalTime,
     commonTimes: List<LocalTime>,
     onTimeChange: (LocalTime) -> Unit,
-    onSet: () -> Unit
+    onSet: () -> Unit,
+    error: String? = null
 ) {
     var typing by rememberSaveable { mutableStateOf(false) }
     if (typing) {
@@ -77,7 +83,13 @@ fun ColumnScope.TimePickerContent(
             )
         }
     }
-    PrimaryButton(stringResource(R.string.time_set, timeText(time)), onSet, Modifier.fillMaxWidth())
+    if (error != null) BrimText(error, BrimTheme.type.callout, color = BrimTheme.colors.warnInk)
+    PrimaryButton(
+        stringResource(R.string.time_set, timeText(time)),
+        onSet,
+        Modifier.fillMaxWidth(),
+        enabled = error == null
+    )
     BrimTextButton(
         text = stringResource(if (typing) R.string.time_use_wheels else R.string.time_type),
         onClick = { typing = !typing },
@@ -108,12 +120,31 @@ private fun TypedTime(time: LocalTime, onTimeChange: (LocalTime) -> Unit) {
 @Composable
 private fun NumberField(value: Int, range: IntRange, label: String, modifier: Modifier, onValue: (Int) -> Unit) {
     val colors = BrimTheme.colors
-    var text by rememberSaveable(value) { mutableStateOf("%02d".format(value)) }
+    // The text isn't reset by each value it reports, or typing "13" would end up as "03". It follows
+    // the value only when that changes from outside (a common-time chip), and it's selected on focus,
+    // so typing replaces it.
+    var field by rememberSaveable(stateSaver = TextFieldValue.Saver) {
+        mutableStateOf(TextFieldValue("%02d".format(value)))
+    }
+    var focused by remember { mutableStateOf(false) }
+    // The first digit after focusing starts a new number, wherever the tap left the cursor.
+    var fresh by remember { mutableStateOf(false) }
+    LaunchedEffect(value, focused) {
+        if (field.text.toIntOrNull() != value || !focused) field = TextFieldValue("%02d".format(value))
+    }
     BasicTextField(
-        value = text,
+        value = field,
         onValueChange = { input ->
-            val digits = input.filter(Char::isDigit).take(2)
-            text = digits
+            val added = input.text.length - field.text.length
+            val typed = if (fresh && added > 0) {
+                val end = input.selection.start.coerceIn(added, input.text.length)
+                input.text.substring(end - added, end)
+            } else {
+                input.text
+            }
+            if (input.text != field.text) fresh = false
+            val digits = typed.filter(Char::isDigit).take(2)
+            field = TextFieldValue(digits, TextRange(digits.length))
             digits.toIntOrNull()?.takeIf { it in range }?.let(onValue)
         },
         singleLine = true,
@@ -126,6 +157,13 @@ private fun NumberField(value: Int, range: IntRange, label: String, modifier: Mo
             .background(colors.surface)
             .border(1.dp, colors.line, BrimShapes.card)
             .padding(vertical = 16.dp)
+            .onFocusChanged { state ->
+                if (state.isFocused && !focused) {
+                    fresh = true
+                    field = field.copy(selection = TextRange(0, field.text.length))
+                }
+                focused = state.isFocused
+            }
             .semantics { contentDescription = label }
     )
 }

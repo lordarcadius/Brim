@@ -71,3 +71,15 @@ data class NagSettings(
     val rounds: Int = 2,
     val escalate: Boolean = false
 )
+
+/** The three quick-add buttons: the user's picks except the usual glass, topped up from defaults. */
+val UserSettings.quickAmountsMl: List<Int>
+    get() {
+        val glass = glassSize.ml
+        val picks = quickAddSizes.map { it.ml }.filter { it != glass }.distinct()
+        val fill = QUICK_DEFAULTS_ML.filter { it != glass && it !in picks }
+        return (picks + fill).take(QUICK_COUNT).sorted()
+    }
+
+private const val QUICK_COUNT = 3
+private val QUICK_DEFAULTS_ML = listOf(150, 250, 330, 500, 200, 400, 100, 750)

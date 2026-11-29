@@ -38,5 +38,6 @@
     <string name="time_common">Common times</string>
     <string name="time_set">Set %1$s</string>
     <string name="time_type">Type a time</string>
+    <string name="time_same">Wake-up and bed times can\'t be the same.</string>
     <string name="time_use_wheels">Use the wheels</string>
 </resources>

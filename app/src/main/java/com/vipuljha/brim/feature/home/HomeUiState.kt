@@ -3,6 +3,7 @@ package com.vipuljha.brim.feature.home
 import androidx.compose.runtime.Immutable
 import com.vipuljha.brim.ui.TimelineItem
 import com.vipuljha.brim.ui.format.Greeting
+import java.time.DayOfWeek
 import java.time.LocalDate
 import java.time.LocalTime
 import kotlinx.collections.immutable.ImmutableList
@@ -17,6 +18,10 @@ sealed interface PauseEnd {
     data class At(val time: LocalTime) : PauseEnd
 
     data object Tomorrow : PauseEnd
+
+    /** Two or more days away, e.g. over days without reminders. */
+    @Immutable
+    data class OnDay(val day: DayOfWeek) : PauseEnd
 
     data object Indefinite : PauseEnd
 }
@@ -39,6 +44,10 @@ sealed interface NextReminder {
 
     @Immutable
     data class Tomorrow(val time: LocalTime) : NextReminder
+
+    /** Two or more days away, e.g. over days without reminders. */
+    @Immutable
+    data class OnDay(val time: LocalTime, val day: DayOfWeek) : NextReminder
 
     @Immutable
     data class Paused(val until: PauseEnd) : NextReminder

@@ -34,6 +34,9 @@
     <string name="settings_erase">Erase all data</string>
     <string name="settings_backup_saved">Backup saved</string>
     <string name="settings_backup_failed">Couldn\'t save the backup. Try another folder.</string>
+    <string name="settings_restore_title">Replace your data?</string>
+    <string name="settings_restore_confirm_body">Restoring replaces every drink, reminder and setting on this phone with the ones in the backup. This can\'t be undone.</string>
+    <string name="settings_restore_choose">Choose a backup</string>
     <string name="settings_restore_invalid">This file isn\'t a Brim backup.</string>
     <string name="settings_erase_title">Erase everything?</string>
     <string name="settings_erase_body">All drinks, reminders and settings on this phone will be deleted. This can\'t be undone.</string>

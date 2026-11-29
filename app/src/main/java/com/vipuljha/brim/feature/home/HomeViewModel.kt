@@ -23,6 +23,7 @@ import com.vipuljha.brim.model.ReminderSchedule
 import com.vipuljha.brim.model.UserSettings
 import com.vipuljha.brim.model.Volume
 import com.vipuljha.brim.model.VolumeUnit
+import com.vipuljha.brim.model.quickAmountsMl
 import com.vipuljha.brim.ui.TimelineItem
 import com.vipuljha.brim.ui.format.greetingFor
 import com.vipuljha.brim.ui.mvi.MviViewModel
@@ -33,6 +34,7 @@ import java.time.Instant
 import javax.inject.Inject
 import kotlinx.collections.immutable.toImmutableList
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -63,6 +65,7 @@ sealed interface HomeEffect {
 private data class HomeLocal(
     val undoId: Long? = null,
     val undoMl: Int? = null,
+    val undoAt: Instant? = null,
     val splashKey: Int = 0,
     val celebrateKey: Int = 0
 )
@@ -123,17 +126,18 @@ class HomeViewModel @Inject constructor(
     override fun onIntent(intent: HomeIntent) {
         when (intent) {
             is HomeIntent.Log -> viewModelScope.launch {
-                val id = logIntake(Volume(intent.ml))
-                local.update { it.copy(undoId = id, undoMl = intent.ml, splashKey = it.splashKey + 1) }
+                val at = clock.instant()
+                offerUndo(logIntake(Volume(intent.ml), at), intent.ml, at)
             }
 
             HomeIntent.Undo -> viewModelScope.launch {
-                val id = local.value.undoId ?: return@launch
-                local.update { it.copy(undoId = null, undoMl = null) }
-                undoLog(id)
+                val undo = local.value
+                val id = undo.undoId ?: return@launch
+                clearUndo()
+                undoLog(id, undo.undoMl?.let(::Volume), undo.undoAt)
             }
 
-            HomeIntent.DismissUndo -> local.update { it.copy(undoId = null, undoMl = null) }
+            HomeIntent.DismissUndo -> clearUndo()
 
             HomeIntent.Resume -> viewModelScope.launch { updateSettings { it.copy(pause = PauseState.None) } }
 
@@ -149,11 +153,32 @@ class HomeViewModel @Inject constructor(
         }
     }
 
+    /** How long Undo stays; the screen sets the user's accessibility timeout (DESIGN.md §3.15). */
+    var undoTimeoutMillis = 5_000L
+    private var undoExpiry: Job? = null
+
+    // The timer lives here, not on screen, so a switch to another tab can't bring a stale Undo back.
+    private fun offerUndo(id: Long, ml: Int, at: Instant) {
+        local.update { it.copy(undoId = id, undoMl = ml, undoAt = at, splashKey = it.splashKey + 1) }
+        undoExpiry?.cancel()
+        undoExpiry = viewModelScope.launch {
+            delay(undoTimeoutMillis)
+            clearUndo()
+        }
+    }
+
+    private fun clearUndo() {
+        undoExpiry?.cancel()
+        local.update { it.copy(undoId = null, undoMl = null, undoAt = null) }
+    }
+
     /** Logs a drink from the "Add a drink" sheet, possibly at an earlier time. */
     fun addDrink(ml: Int, at: Instant?) {
         viewModelScope.launch {
-            val id = logIntake(Volume(ml), at ?: clock.instant())
-            local.update { it.copy(undoId = id, undoMl = ml, splashKey = it.splashKey + 1) }
+            // A drink can't be in the future; a time picked a moment ahead counts as now.
+            val now = clock.instant()
+            val time = minOf(at ?: now, now)
+            offerUndo(logIntake(Volume(ml), time), ml, time)
         }
     }
 
@@ -189,7 +214,7 @@ class HomeViewModel @Inject constructor(
             goalMl = day.goal.ml,
             ounces = settings.unit == VolumeUnit.FL_OZ,
             glassMl = glass,
-            quickAmountsMl = settings.quickAddSizes.map { it.ml }.filter { it != glass }.take(3).toImmutableList(),
+            quickAmountsMl = settings.quickAmountsMl.toImmutableList(),
             banner = banner(settings, status, now),
             next = nextReminder(settings, status, now),
             streakDays = streak,
@@ -221,7 +246,10 @@ class HomeViewModel @Inject constructor(
             scheduleChangedAt = settings.scheduleChangedAt
         ) ?: return NextReminder.Off
         val nextLocal = next.atZone(zone)
-        return if (nextLocal.toLocalDate() > now.atZone(zone).toLocalDate()) {
+        val today = now.atZone(zone).toLocalDate()
+        return if (nextLocal.toLocalDate() > today.plusDays(1)) {
+            NextReminder.OnDay(nextLocal.toLocalTime(), nextLocal.dayOfWeek)
+        } else if (nextLocal.toLocalDate() > today) {
             NextReminder.Tomorrow(nextLocal.toLocalTime())
         } else {
             val late = !status.exactAlarmsAllowed || status.backgroundRestricted
@@ -237,12 +265,11 @@ class HomeViewModel @Inject constructor(
         is PauseState.Until -> {
             val zone = clock.zone
             val end = pause.until.atZone(zone)
-            if (end.toLocalDate() ==
-                now.atZone(zone).toLocalDate()
-            ) {
-                PauseEnd.At(end.toLocalTime())
-            } else {
-                PauseEnd.Tomorrow
+            val today = now.atZone(zone).toLocalDate()
+            when {
+                end.toLocalDate() == today -> PauseEnd.At(end.toLocalTime())
+                end.toLocalDate() == today.plusDays(1) -> PauseEnd.Tomorrow
+                else -> PauseEnd.OnDay(end.dayOfWeek)
             }
         }
 

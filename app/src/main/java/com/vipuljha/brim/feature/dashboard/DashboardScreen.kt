@@ -228,8 +228,7 @@ private fun WeekContent(week: WeekStats, state: DashboardUiState, onIntent: (Das
                 dayBar(
                     day,
                     state.ounces,
-                    emphasized =
-                        week.isCurrent && i == week.days.lastIndex
+                    emphasized = day.date == week.today
                 )
             },
             goal = state.goalMl.toFloat(),

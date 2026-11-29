@@ -94,6 +94,7 @@ class DashboardViewModel @Inject constructor(
         return WeekStats(
             start = range.start,
             isCurrent = !range.endInclusive.isBefore(today),
+            today = today,
             canGoBack = firstDay != null && range.start.isAfter(firstDay),
             days = days.toImmutableList(),
             averageMl = stats.period.averageDaily?.ml?.takeIf { stats.allTime.daysTracked >= 3 },

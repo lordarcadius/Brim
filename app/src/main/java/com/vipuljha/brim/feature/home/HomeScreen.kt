@@ -79,6 +79,7 @@ import com.vipuljha.brim.ui.TimelineDivider
 import com.vipuljha.brim.ui.TimelineRow
 import com.vipuljha.brim.ui.amountText
 import com.vipuljha.brim.ui.dayHeaderText
+import com.vipuljha.brim.ui.dayName
 import com.vipuljha.brim.ui.durationText
 import com.vipuljha.brim.ui.format.Greeting
 import com.vipuljha.brim.ui.timeText
@@ -211,6 +212,7 @@ private fun BannerSlot(banner: HomeBanner, onIntent: (HomeIntent) -> Unit) {
                 title = when (val until = banner.until) {
                     is PauseEnd.At -> stringResource(R.string.banner_paused_until, timeText(until.time))
                     PauseEnd.Tomorrow -> stringResource(R.string.banner_paused_tomorrow)
+                    is PauseEnd.OnDay -> stringResource(R.string.banner_paused_until, dayName(until.day))
                     PauseEnd.Indefinite -> stringResource(R.string.banner_paused_indefinite)
                 },
                 icon = BrimIcons.Pause,
@@ -470,12 +472,19 @@ private fun NextTile(state: HomeUiState, onIntent: (HomeIntent) -> Unit, modifie
             stringResource(R.string.home_tomorrow)
         )
 
+        is NextReminder.OnDay -> Triple(
+            stringResource(R.string.home_next_reminder),
+            timeText(next.time),
+            dayName(next.day)
+        )
+
         is NextReminder.Paused -> Triple(
             stringResource(R.string.home_reminders),
             stringResource(R.string.home_paused),
             when (val until = next.until) {
                 is PauseEnd.At -> stringResource(R.string.home_until, timeText(until.time))
                 PauseEnd.Tomorrow -> stringResource(R.string.home_until_tomorrow)
+                is PauseEnd.OnDay -> stringResource(R.string.home_until, dayName(until.day))
                 PauseEnd.Indefinite -> stringResource(R.string.home_until_resumed)
             }
         )

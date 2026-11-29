@@ -18,6 +18,7 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.listSaver
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
@@ -42,6 +43,7 @@ import com.vipuljha.brim.designsystem.theme.BrimTheme
 import com.vipuljha.brim.ui.LocalDesignLab
 import com.vipuljha.brim.ui.SystemSettings
 import com.vipuljha.brim.ui.TimePickerContent
+import com.vipuljha.brim.ui.VolumeStepper
 import com.vipuljha.brim.ui.amountText
 import com.vipuljha.brim.ui.mvi.CollectEffects
 import com.vipuljha.brim.ui.mvi.OnResume
@@ -55,7 +57,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
-private enum class SettingsSheet { Goal, Glass, Quick, Erase, Licenses }
+private enum class SettingsSheet { Goal, Glass, Quick, Erase, Restore, Licenses }
 
 @Composable
 fun SettingsRoute(
@@ -110,28 +112,16 @@ fun SettingsRoute(
     CollectEffects(viewModel.effects) { effect ->
         when (effect) {
             SettingsEffect.OpenReminders -> onOpenReminders()
-
             SettingsEffect.OpenReliability -> onOpenReliability()
-
             SettingsEffect.OpenPrivacy -> onOpenPrivacy()
-
             SettingsEffect.OpenDesignLab -> onOpenDesignLab()
-
             SettingsEffect.OpenLicenses -> sheet = SettingsSheet.Licenses
-
             SettingsEffect.EditGoal -> sheet = SettingsSheet.Goal
-
             SettingsEffect.EditGlass -> sheet = SettingsSheet.Glass
-
             SettingsEffect.EditQuickAmounts -> sheet = SettingsSheet.Quick
-
             SettingsEffect.ConfirmErase -> sheet = SettingsSheet.Erase
-
             SettingsEffect.PickBackupFile -> backupFile.launch("brim-backup.json")
-
-            SettingsEffect.PickRestoreFile -> restoreFile.launch(
-                arrayOf("application/json", "text/plain", "application/octet-stream")
-            )
+            SettingsEffect.PickRestoreFile -> sheet = SettingsSheet.Restore
         }
     }
     val current = state ?: return Box(Modifier.fillMaxSize())
@@ -146,17 +136,16 @@ fun SettingsRoute(
             sheet = null
         }, stringResource(R.string.settings_goal), close) { dismiss ->
             var goal by rememberSaveable { mutableIntStateOf(current.goalMl) }
-            val step = volumeText(250, current.ounces)
-            Stepper(
-                value = goal,
-                valueText = amountText(goal, current.ounces),
-                unit = unitLabel(current.ounces),
-                onValueChange = { goal = it },
-                step = 250,
-                min = 500,
-                max = 6000,
-                decreaseLabel = stringResource(R.string.onb_goal_less, step),
-                increaseLabel = stringResource(R.string.onb_goal_more, step)
+            VolumeStepper(
+                ml = goal,
+                ounces = current.ounces,
+                onChange = { goal = it },
+                mlStep = 250,
+                ozStep = 8,
+                minMl = 500,
+                maxMl = 6000,
+                lessLabel = R.string.onb_goal_less,
+                moreLabel = R.string.onb_goal_more
             )
             PrimaryButton(stringResource(R.string.action_save), {
                 viewModel.setGoal(goal)
@@ -196,8 +185,11 @@ fun SettingsRoute(
             close,
             subtitle = stringResource(R.string.settings_quick_pick)
         ) { dismiss ->
-            var picked by remember { mutableStateOf(current.quickAmountsMl.toSet()) }
-            val options = listOf(100, 150, 200, 250, 330, 400, 500, 750)
+            var picked by rememberSaveable(stateSaver = listSaver({ it.toList() }, { it.toSet() })) {
+                mutableStateOf(current.quickAmountsMl.toSet())
+            }
+            // The usual glass has its own Log button, so it isn't offered here.
+            val options = listOf(100, 150, 200, 250, 330, 400, 500, 750).filter { it != current.glassMl }
             options.chunked(4).forEach { row ->
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     row.forEach { ml ->
@@ -234,6 +226,26 @@ fun SettingsRoute(
                 haptics.confirm()
                 viewModel.eraseAll()
                 dismiss()
+            }, Modifier.fillMaxWidth())
+            BrimTextButton(
+                stringResource(R.string.action_cancel),
+                dismiss,
+                Modifier.fillMaxWidth(),
+                color = BrimTheme.colors.ink2
+            )
+        }
+
+        SettingsSheet.Restore -> BrimModalSheet({
+            sheet = null
+        }, stringResource(R.string.settings_restore_title), close) { dismiss ->
+            BrimText(
+                stringResource(R.string.settings_restore_confirm_body),
+                BrimTheme.type.body,
+                color = BrimTheme.colors.ink2
+            )
+            PrimaryButton(stringResource(R.string.settings_restore_choose), {
+                dismiss()
+                restoreFile.launch(arrayOf("application/json", "text/plain", "application/octet-stream"))
             }, Modifier.fillMaxWidth())
             BrimTextButton(
                 stringResource(R.string.action_cancel),
@@ -312,10 +324,17 @@ fun RemindersRoute(
         BrimModalSheet({
             pickTime = null
         }, stringResource(if (start) R.string.wake_time_title else R.string.bed_time_title), close) { dismiss ->
-            TimePickerContent(time, emptyList(), { time = it }, {
-                viewModel.setTime(start, time)
-                dismiss()
-            })
+            val other = if (start) current.end else current.start
+            TimePickerContent(
+                time,
+                emptyList(),
+                { time = it },
+                {
+                    viewModel.setTime(start, time)
+                    dismiss()
+                },
+                error = if (time == other) stringResource(R.string.time_same) else null
+            )
         }
     }
     custom?.let { initial ->

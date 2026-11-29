@@ -20,10 +20,12 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.semantics.CustomAccessibilityAction
 import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.IntOffset
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import com.vipuljha.brim.designsystem.components.BrimIcon
 import com.vipuljha.brim.designsystem.components.BrimText
@@ -51,6 +53,7 @@ fun SwipeToDelete(
     val haptics = LocalHapticFeedback.current
     val offset = remember { Animatable(0f) }
     val revealPx = with(LocalDensity.current) { 96.dp.toPx() }
+    val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
     BoxWithConstraints(
         modifier.semantics {
             customActions =
@@ -86,7 +89,9 @@ fun SwipeToDelete(
                 .offset { IntOffset(offset.value.roundToInt(), 0) }
                 .draggable(
                     orientation = Orientation.Horizontal,
-                    state = rememberDraggableState { delta ->
+                    state = rememberDraggableState { rawDelta ->
+                        // Drags come in screen pixels, the offset follows the layout direction.
+                        val delta = if (rtl) -rawDelta else rawDelta
                         scope.launch {
                             val before = offset.value
                             val next = (before + delta).coerceIn(-widthPx, 0f)

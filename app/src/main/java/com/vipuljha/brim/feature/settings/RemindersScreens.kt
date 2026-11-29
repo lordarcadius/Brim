@@ -45,6 +45,7 @@ import com.vipuljha.brim.designsystem.theme.BrimTheme
 import com.vipuljha.brim.feature.home.PauseEnd
 import com.vipuljha.brim.ui.StandardIntervals
 import com.vipuljha.brim.ui.currentLocale
+import com.vipuljha.brim.ui.dayName
 import com.vipuljha.brim.ui.durationText
 import com.vipuljha.brim.ui.intervalLabel
 import com.vipuljha.brim.ui.reminderSummary
@@ -285,6 +286,7 @@ private fun Label(text: String, modifier: Modifier = Modifier) {
 private fun pausedText(until: PauseEnd): String = when (until) {
     is PauseEnd.At -> stringResource(R.string.home_until, timeText(until.time))
     PauseEnd.Tomorrow -> stringResource(R.string.home_until_tomorrow)
+    is PauseEnd.OnDay -> stringResource(R.string.home_until, dayName(until.day))
     PauseEnd.Indefinite -> stringResource(R.string.home_until_resumed)
 }
 
