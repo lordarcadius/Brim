@@ -13,12 +13,16 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.rememberTextMeasurer
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.vipuljha.brim.R
 import com.vipuljha.brim.designsystem.components.BrimIcon
@@ -95,7 +99,7 @@ fun TimelineRow(
             BrimTheme.type.caption,
             color = colors.ink2,
             maxLines = 1,
-            modifier = Modifier.width(if (is24Hour()) 48.dp else 68.dp)
+            modifier = Modifier.width(timeColumnWidth())
         )
         Box(
             Modifier
@@ -147,5 +151,17 @@ fun TimelineRow(
 fun TimelineDivider() {
     Box(Modifier.fillMaxWidth().background(BrimTheme.colors.rowBg).padding(horizontal = 16.dp)) {
         Box(Modifier.fillMaxWidth().heightIn(min = 1.dp, max = 1.dp).background(BrimTheme.colors.divider))
+    }
+}
+
+/** Wide enough for the longest time in the current font, so every row lines up and nothing clips. */
+@Composable
+private fun timeColumnWidth(): Dp {
+    val style = BrimTheme.type.caption
+    val samples = listOf(timeText(LocalTime.of(10, 58)), timeText(LocalTime.of(20, 58)))
+    val measurer = rememberTextMeasurer()
+    val density = LocalDensity.current
+    return remember(samples, style, density) {
+        with(density) { samples.maxOf { measurer.measure(it, style).size.width }.toDp() + 2.dp }
     }
 }

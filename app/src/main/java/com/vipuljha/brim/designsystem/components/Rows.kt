@@ -24,6 +24,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
@@ -65,12 +66,22 @@ fun SettingRow(
         horizontalArrangement = Arrangement.spacedBy(12.dp)
     ) {
         if (icon != null) IconTile(icon)
+        // At large font sizes the value or action moves under the text so words don't break.
+        val stack = LocalDensity.current.fontScale >= LARGE_FONT && (value != null || trailing != null)
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
             BrimText(title, BrimTheme.type.rowTitle, color = titleColor, modifier = titleModifier)
             if (subtitle != null) BrimText(subtitle, BrimTheme.type.callout, color = BrimTheme.colors.ink2)
+            if (stack) {
+                Box(Modifier.padding(top = 6.dp)) {
+                    if (value != null) BrimText(value, BrimTheme.type.body, color = valueColor)
+                    trailing?.invoke()
+                }
+            }
         }
-        if (value != null) BrimText(value, BrimTheme.type.body, color = valueColor)
-        trailing?.invoke()
+        if (!stack) {
+            if (value != null) BrimText(value, BrimTheme.type.body, color = valueColor)
+            trailing?.invoke()
+        }
         if (showChevron) BrimIcon(BrimIcons.Chevron, null, size = 16.dp, tint = BrimTheme.colors.ink2)
     }
 }
@@ -203,3 +214,6 @@ fun StatusText(text: String, tone: StatusTone, modifier: Modifier = Modifier) {
         BrimText(text, BrimTheme.type.captionStrong, color = color)
     }
 }
+
+/** Font scale from which rows and grids switch to their large-text layout (DESIGN.md §11). */
+const val LARGE_FONT = 1.5f

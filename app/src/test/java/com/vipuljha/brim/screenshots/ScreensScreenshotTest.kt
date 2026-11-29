@@ -68,14 +68,17 @@ class ScreensScreenshotTest {
 
     @Test fun addDrinkSheetDark() = sheet("screens/home/add-drink", true)
 
-    private fun sheet(name: String, dark: Boolean) = compose.snap(name, dark = dark) {
-        Box {
-            HomeScreen(HomeSamples.typical, {})
-            SheetPreviewFrame(stringResource(R.string.add_title), stringResource(R.string.action_close)) {
-                AddDrinkContent(AddDrinkState(amountMl = 400, time = LocalTime.of(13, 48)), {}, {}, {})
+    @Test fun addDrinkSheetLargeFont() = sheet("screens/home/add-drink", false, fontScale = 2f)
+
+    private fun sheet(name: String, dark: Boolean, fontScale: Float = 1f) =
+        compose.snap(name, dark = dark, fontScale = fontScale) {
+            Box {
+                HomeScreen(HomeSamples.typical, {})
+                SheetPreviewFrame(stringResource(R.string.add_title), stringResource(R.string.action_close)) {
+                    AddDrinkContent(AddDrinkState(amountMl = 400, time = LocalTime.of(13, 48)), {}, {}, {})
+                }
             }
         }
-    }
 
     @Test fun timePicker() = timePicker(false)
 
@@ -231,4 +234,30 @@ class ScreensScreenshotTest {
     }
 
     @Test fun alertLogged() = compose.snap("screens/alert/logged") { AlertScreen(AlertSamples.logged, {}) }
+
+    @Test fun onboardingPermissionsLargeFont() = onboarding(
+        "permissions",
+        OnboardingSamples.permissions,
+        fontScale = 2f
+    )
+
+    @Test fun historyLargeFont() = compose.snap("screens/history/typical", fontScale = 2f) {
+        HistoryScreen(HistorySamples.typical, {})
+    }
+
+    @Test fun settingsLargeFont() = compose.snap("screens/settings/settings", fontScale = 2f) {
+        SettingsScreen(SettingsSamples.settings, {})
+    }
+
+    @Test fun remindersLargeFont() = compose.snap("screens/settings/reminders", fontScale = 2f) {
+        RemindersScreen(SettingsSamples.reminders, {})
+    }
+
+    @Test fun reliabilityLargeFont() = compose.snap("screens/settings/reliability", fontScale = 2f) {
+        ReliabilityScreen(SettingsSamples.reliabilityProblem, {})
+    }
+
+    @Test fun alertLargeFont() = compose.snap("screens/alert/reminder", fontScale = 2f) {
+        AlertScreen(AlertSamples.reminder, {})
+    }
 }

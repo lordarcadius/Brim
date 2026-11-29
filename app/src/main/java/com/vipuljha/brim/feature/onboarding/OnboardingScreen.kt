@@ -31,6 +31,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
@@ -48,6 +49,7 @@ import com.vipuljha.brim.designsystem.components.CircleIconButton
 import com.vipuljha.brim.designsystem.components.GlassBox
 import com.vipuljha.brim.designsystem.components.GlassCard
 import com.vipuljha.brim.designsystem.components.IconTile
+import com.vipuljha.brim.designsystem.components.LARGE_FONT
 import com.vipuljha.brim.designsystem.components.OptionCard
 import com.vipuljha.brim.designsystem.components.PrimaryButton
 import com.vipuljha.brim.designsystem.components.SegmentedControl
@@ -433,6 +435,7 @@ private fun PermissionRow(
         verticalAlignment = Alignment.CenterVertically
     ) {
         IconTile(icon)
+        val stack = LocalDensity.current.fontScale >= LARGE_FONT
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
             BrimText(stringResource(title), BrimTheme.type.rowTitle)
             BrimText(
@@ -440,31 +443,36 @@ private fun PermissionRow(
                 BrimTheme.type.callout,
                 color = colors.ink2
             )
+            if (stack) PermissionAction(status, actionLabel, grantedLabel, onAction, Modifier.padding(top = 6.dp))
         }
-        Box(Modifier.animateContentSize(BrimTheme.motion.spatial.spec())) {
-            if (status == PermissionStatus.Granted) {
-                StatusText(stringResource(grantedLabel), StatusTone.Good)
-            } else {
-                BrimText(
-                    stringResource(
-                        if (status ==
-                            PermissionStatus.Denied
-                        ) {
-                            R.string.action_open_settings
-                        } else {
-                            actionLabel
-                        }
-                    ),
-                    BrimTheme.type.captionStrong.copy(fontSize = BrimTheme.type.callout.fontSize),
-                    color = colors.onAccent,
-                    modifier = Modifier
-                        .heightIn(min = 40.dp)
-                        .clip(BrimShapes.full)
-                        .background(colors.button)
-                        .pressable(onClick = onAction, shape = BrimShapes.full, pressedScale = 0.95f)
-                        .padding(horizontal = 16.dp, vertical = 10.dp)
-                )
-            }
+        if (!stack) PermissionAction(status, actionLabel, grantedLabel, onAction)
+    }
+}
+
+@Composable
+private fun PermissionAction(
+    status: PermissionStatus,
+    actionLabel: Int,
+    grantedLabel: Int,
+    onAction: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    val colors = BrimTheme.colors
+    Box(modifier.animateContentSize(BrimTheme.motion.spatial.spec())) {
+        if (status == PermissionStatus.Granted) {
+            StatusText(stringResource(grantedLabel), StatusTone.Good)
+        } else {
+            BrimText(
+                stringResource(if (status == PermissionStatus.Denied) R.string.action_open_settings else actionLabel),
+                BrimTheme.type.captionStrong.copy(fontSize = BrimTheme.type.callout.fontSize),
+                color = colors.onAccent,
+                modifier = Modifier
+                    .heightIn(min = 40.dp)
+                    .clip(BrimShapes.full)
+                    .background(colors.button)
+                    .pressable(onClick = onAction, shape = BrimShapes.full, pressedScale = 0.95f)
+                    .padding(horizontal = 16.dp, vertical = 10.dp)
+            )
         }
     }
 }
