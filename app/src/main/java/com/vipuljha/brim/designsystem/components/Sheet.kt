@@ -4,6 +4,7 @@ import androidx.activity.compose.PredictiveBackHandler
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.MutableTransitionState
+import androidx.compose.animation.core.rememberTransition
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInVertically
@@ -49,8 +50,8 @@ import com.vipuljha.brim.designsystem.theme.BrimElevation
 import com.vipuljha.brim.designsystem.theme.BrimShapes
 import com.vipuljha.brim.designsystem.theme.BrimTheme
 import com.vipuljha.brim.designsystem.theme.brimShadow
-import kotlinx.coroutines.launch
 import kotlin.coroutines.cancellation.CancellationException
+import kotlinx.coroutines.launch
 
 /**
  * A bottom sheet over a scrim (DESIGN.md §3.16, S1–S3). Show it by composing it; it animates in,
@@ -94,6 +95,9 @@ private fun SheetLayer(
     val scope = rememberCoroutineScope()
     val drag = remember { Animatable(0f) }
     val back = remember { Animatable(0f) }
+    // One transition drives the scrim and the sheet. A transition state can't be shared, and when it
+    // was, the exit never reported finished, so the dialog window stayed up and swallowed touches.
+    val transition = rememberTransition(visible, label = "sheet")
 
     PredictiveBackHandler(enabled = visible.targetState) { progress ->
         try {
@@ -106,8 +110,8 @@ private fun SheetLayer(
     }
 
     Box(Modifier.fillMaxSize()) {
-        AnimatedVisibility(
-            visibleState = visible,
+        transition.AnimatedVisibility(
+            visible = { it },
             enter = fadeIn(motion.effectsSlow.spec()),
             exit = fadeOut(motion.effects.spec())
         ) {
@@ -124,8 +128,8 @@ private fun SheetLayer(
                     )
             )
         }
-        AnimatedVisibility(
-            visibleState = visible,
+        transition.AnimatedVisibility(
+            visible = { it },
             modifier = Modifier.align(Alignment.BottomCenter),
             enter = if (reduced) {
                 fadeIn(
@@ -214,9 +218,11 @@ fun SheetPreviewFrame(
     content: @Composable ColumnScope.() -> Unit
 ) {
     val colors = BrimTheme.colors
-    Box(modifier
-        .fillMaxSize()
-        .background(colors.scrim)) {
+    Box(
+        modifier
+            .fillMaxSize()
+            .background(colors.scrim)
+    ) {
         Column(
             Modifier
                 .align(Alignment.BottomCenter)

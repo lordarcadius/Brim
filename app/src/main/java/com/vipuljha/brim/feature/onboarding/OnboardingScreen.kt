@@ -186,9 +186,12 @@ private fun Welcome(onIntent: (OnboardingIntent) -> Unit) {
             )
         }
     ) {
-        GlassBox(Modifier
-            .fillMaxWidth()
-            .height(250.dp), shape = BrimShapes.hero) {
+        GlassBox(
+            Modifier
+                .fillMaxWidth()
+                .height(250.dp),
+            shape = BrimShapes.hero
+        ) {
             WaterLayers(level = 0.62f, textZone = 40.dp, deepBand = 0.dp)
         }
         Title(stringResource(R.string.onb_welcome_title), stringResource(R.string.onb_welcome_body))
@@ -423,10 +426,12 @@ private fun Permissions(state: OnboardingUiState, onIntent: (OnboardingIntent) -
 
 @Composable
 private fun Divider() {
-    Box(Modifier
-        .fillMaxWidth()
-        .height(1.dp)
-        .background(BrimTheme.colors.divider))
+    Box(
+        Modifier
+            .fillMaxWidth()
+            .height(1.dp)
+            .background(BrimTheme.colors.divider)
+    )
 }
 
 @Composable

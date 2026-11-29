@@ -16,15 +16,23 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.graphics.BlurEffect
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.geometry.toRect
+import androidx.compose.ui.graphics.BlendMode
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.ColorMatrix
+import androidx.compose.ui.graphics.Paint
 import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.TileMode
 import androidx.compose.ui.graphics.addOutline
+import androidx.compose.ui.graphics.blur.BlurRadiusSpec
 import androidx.compose.ui.graphics.drawscope.ContentDrawScope
 import androidx.compose.ui.graphics.drawscope.clipPath
+import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
+import androidx.compose.ui.graphics.drawscope.scale
 import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.graphics.layer.GraphicsLayer
 import androidx.compose.ui.graphics.layer.drawLayer
@@ -39,10 +47,11 @@ import androidx.compose.ui.node.invalidateDraw
 import androidx.compose.ui.node.requireGraphicsContext
 import androidx.compose.ui.platform.InspectorInfo
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.toIntSize
 import androidx.core.content.ContextCompat
+import kotlin.math.ceil
 
 /**
  * The screen, background included, recorded so glass surfaces above it can blur what's behind
@@ -71,44 +80,56 @@ fun Modifier.backdropSource(backdrop: Backdrop?): Modifier = if (backdrop == nul
         }
 }
 
-/** Draws [backdrop] blurred and slightly saturated behind this element, clipped to [shape]. */
-fun Modifier.backdropBlur(backdrop: Backdrop?, shape: Shape, radius: Dp = 24.dp): Modifier =
-    if (backdrop == null) this else this then BackdropBlurElement(backdrop, shape, radius)
+/**
+ * Draws [backdrop] behind this element through Compose's native [BlurRadiusSpec]: uniform for glass
+ * surfaces, or a gradient for progressive edges. Slightly saturated, clipped to [shape].
+ */
+fun Modifier.backdropBlur(
+    backdrop: Backdrop?,
+    shape: Shape = RectangleShape,
+    blur: BlurRadiusSpec = BlurRadiusSpec.uniform(24.dp),
+    fade: Brush? = null
+): Modifier = if (backdrop == null) this else this then BackdropBlurElement(backdrop, shape, blur, fade)
 
-private data class BackdropBlurElement(val backdrop: Backdrop, val shape: Shape, val radius: Dp) :
-    ModifierNodeElement<BackdropBlurNode>() {
-    override fun create() = BackdropBlurNode(backdrop, shape, radius)
+private data class BackdropBlurElement(
+    val backdrop: Backdrop,
+    val shape: Shape,
+    val blur: BlurRadiusSpec,
+    val fade: Brush?
+) : ModifierNodeElement<BackdropBlurNode>() {
+    override fun create() = BackdropBlurNode(backdrop, shape, blur, fade)
 
     override fun update(node: BackdropBlurNode) {
         node.backdrop = backdrop
         node.shape = shape
-        node.radius = radius
+        node.blur = blur
+        node.fade = fade
         node.invalidateDraw()
     }
 
     override fun InspectorInfo.inspectableProperties() {
         name = "backdropBlur"
         properties["shape"] = shape
-        properties["radius"] = radius
+        properties["blur"] = blur
     }
 }
 
-private class BackdropBlurNode(var backdrop: Backdrop, var shape: Shape, var radius: Dp) :
+private class BackdropBlurNode(var backdrop: Backdrop, var shape: Shape, var blur: BlurRadiusSpec, var fade: Brush?) :
     Modifier.Node(),
     DrawModifierNode,
     GlobalPositionAwareModifierNode {
-    private var layer: GraphicsLayer? = null
+    private var blurLayer: GraphicsLayer? = null
     private var position = Offset.Zero
 
     override fun onAttach() {
-        layer = requireGraphicsContext().createGraphicsLayer().apply {
+        blurLayer = requireGraphicsContext().createGraphicsLayer().apply {
             colorFilter = ColorFilter.colorMatrix(ColorMatrix().apply { setToSaturation(SATURATION) })
         }
     }
 
     override fun onDetach() {
-        layer?.let { requireGraphicsContext().releaseGraphicsLayer(it) }
-        layer = null
+        blurLayer?.let { requireGraphicsContext().releaseGraphicsLayer(it) }
+        blurLayer = null
     }
 
     override fun onGloballyPositioned(coordinates: LayoutCoordinates) {
@@ -120,20 +141,43 @@ private class BackdropBlurNode(var backdrop: Backdrop, var shape: Shape, var rad
     }
 
     override fun ContentDrawScope.draw() {
-        val blur = layer
-        if (blur != null && size.minDimension > 0f) {
-            val px = radius.toPx()
-            blur.renderEffect = BlurEffect(px, px, TileMode.Clamp)
+        val layer = blurLayer
+        if (layer != null && size.minDimension > 0f) {
+            // Blur at a quarter of the resolution and scale up: a sixteenth of the pixels for the same
+            // look at these radii. Blurring every scroll frame at full size cost visible frames.
+            val small = Size(ceil(size.width / DOWNSAMPLE), ceil(size.height / DOWNSAMPLE))
+            layer.renderEffect =
+                blur.createRenderEffect(small, Density(density / DOWNSAMPLE, fontScale), TileMode.Clamp)
+            layer.pivotOffset = Offset.Zero
+            layer.scaleX = DOWNSAMPLE
+            layer.scaleY = DOWNSAMPLE
             val offset = backdrop.origin - position
-            blur.record(size.toIntSize()) { translate(offset.x, offset.y) { drawLayer(backdrop.layer) } }
-            val outline = Path().apply { addOutline(shape.createOutline(size, layoutDirection, this@draw)) }
-            clipPath(outline) { drawLayer(blur) }
+            layer.record(small.toIntSize()) {
+                scale(1f / DOWNSAMPLE, 1f / DOWNSAMPLE, pivot = Offset.Zero) {
+                    translate(offset.x, offset.y) { drawLayer(backdrop.layer) }
+                }
+            }
+            val mask = fade
+            if (mask == null) {
+                val outline = Path().apply { addOutline(shape.createOutline(size, layoutDirection, this@draw)) }
+                clipPath(outline) { drawLayer(layer) }
+            } else {
+                // Fades the blurred copy out toward the content, so the low-resolution copy never
+                // sits over sharp text where the blur should be nearly zero.
+                drawIntoCanvas { canvas ->
+                    canvas.saveLayer(size.toRect(), Paint())
+                    drawLayer(layer)
+                    drawRect(mask, blendMode = BlendMode.DstIn)
+                    canvas.restore()
+                }
+            }
         }
         drawContent()
     }
 
     private companion object {
         const val SATURATION = 1.5f
+        const val DOWNSAMPLE = 4f
     }
 }
 

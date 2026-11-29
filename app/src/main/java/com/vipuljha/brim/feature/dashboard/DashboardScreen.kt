@@ -624,13 +624,20 @@ private fun AllTimeContent(
         BrimText(stringResource(R.string.dash_daily_goal), BrimTheme.type.option)
         Spacer(Modifier.height(8.dp))
         all.goals.forEachIndexed { index, goal ->
-            if (index > 0) Box(Modifier
-                .fillMaxWidth()
-                .height(1.dp)
-                .background(BrimTheme.colors.divider))
-            Row(Modifier
-                .fillMaxWidth()
-                .height(44.dp), verticalAlignment = Alignment.CenterVertically) {
+            if (index > 0) {
+                Box(
+                    Modifier
+                        .fillMaxWidth()
+                        .height(1.dp)
+                        .background(BrimTheme.colors.divider)
+                )
+            }
+            Row(
+                Modifier
+                    .fillMaxWidth()
+                    .height(44.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
                 BrimText(
                     volumeText(goal.goalMl, state.ounces),
                     if (index == 0) BrimTheme.type.bodyStrong else BrimTheme.type.body,

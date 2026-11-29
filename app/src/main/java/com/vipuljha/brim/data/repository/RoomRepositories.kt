@@ -20,12 +20,12 @@ import com.vipuljha.brim.model.OutcomeBreakdown
 import com.vipuljha.brim.model.ReminderEvent
 import com.vipuljha.brim.model.ReminderStats
 import com.vipuljha.brim.model.Volume
-import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.map
 import java.time.Duration
 import java.time.LocalDate
 import javax.inject.Inject
 import kotlin.math.roundToLong
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.map
 
 private val defaultGoalMl = GoalChange.DEFAULT_GOAL.ml
 

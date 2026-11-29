@@ -149,9 +149,11 @@ fun AlertScreen(state: AlertUiState, onIntent: (AlertIntent) -> Unit, modifier: 
             color = colors.ink2,
             textAlign = TextAlign.Center
         )
-        Spacer(Modifier
-            .weight(1f)
-            .heightIn(min = 32.dp))
+        Spacer(
+            Modifier
+                .weight(1f)
+                .heightIn(min = 32.dp)
+        )
         Column(
             Modifier
                 .widthIn(max = 480.dp)

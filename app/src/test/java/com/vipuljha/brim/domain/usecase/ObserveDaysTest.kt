@@ -16,6 +16,7 @@ import com.vipuljha.brim.testing.goalChange
 import com.vipuljha.brim.testing.intakeEntry
 import com.vipuljha.brim.testing.reminderEvent
 import java.time.Duration
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.test.runTest
 import org.junit.Test
 
@@ -25,8 +26,8 @@ class ObserveDaysTest {
     private val goals = FakeGoalRepository(goalChange(day(11, 1), 2000))
     private val intake = FakeIntakeRepository(goals)
     private val events = FakeReminderEventRepository()
-    private val observeToday = ObserveToday(intake, events, goals, currentDay)
-    private val observeHistory = ObserveHistory(intake, events, goals)
+    private val observeToday = ObserveToday(intake, events, goals, currentDay, Dispatchers.Unconfined)
+    private val observeHistory = ObserveHistory(intake, events, goals, Dispatchers.Unconfined)
 
     @Test
     fun today_hasTodaysDrinksRemindersAndGoal() = runTest {

@@ -48,8 +48,8 @@ import com.vipuljha.brim.designsystem.theme.BrimShapes
 import com.vipuljha.brim.designsystem.theme.BrimTheme
 import com.vipuljha.brim.designsystem.theme.brimShadow
 import java.time.DayOfWeek
-import java.util.Locale
 import java.time.format.TextStyle as JavaTextStyle
+import java.util.Locale
 
 @Immutable
 data class ChipOption<T>(val value: T, val label: String)
@@ -357,11 +357,13 @@ fun DayToggles(
 @Composable
 fun Track(fraction: Float, modifier: Modifier = Modifier, height: Dp = 6.dp) {
     val colors = BrimTheme.colors
-    Box(modifier
-        .height(height)
-        .fillMaxWidth()
-        .clip(BrimShapes.full)
-        .background(colors.track)) {
+    Box(
+        modifier
+            .height(height)
+            .fillMaxWidth()
+            .clip(BrimShapes.full)
+            .background(colors.track)
+    ) {
         Box(
             Modifier
                 .fillMaxHeight()

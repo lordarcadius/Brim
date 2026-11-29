@@ -10,11 +10,11 @@ import androidx.core.app.NotificationManagerCompat
 import com.vipuljha.brim.domain.DeviceStatusSource
 import com.vipuljha.brim.model.DeviceStatus
 import dagger.hilt.android.qualifiers.ApplicationContext
+import javax.inject.Inject
+import javax.inject.Singleton
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
-import javax.inject.Inject
-import javax.inject.Singleton
 
 @Singleton
 class AndroidDeviceStatusSource @Inject constructor(@param:ApplicationContext private val context: Context) :
@@ -41,7 +41,9 @@ class AndroidDeviceStatusSource @Inject constructor(@param:ApplicationContext pr
             exactAlarmsAllowed = alarms?.canScheduleExactAlarms() ?: false,
             backgroundRestricted = activity?.isBackgroundRestricted ?: false,
             batteryUnrestricted = power?.isIgnoringBatteryOptimizations(context.packageName) ?: false,
-            fullScreenAllowed = Build.VERSION.SDK_INT < Build.VERSION_CODES.UPSIDE_DOWN_CAKE || manager?.canUseFullScreenIntent() ?: false,
+            fullScreenAllowed =
+                Build.VERSION.SDK_INT < Build.VERSION_CODES.UPSIDE_DOWN_CAKE ||
+                    manager?.canUseFullScreenIntent() ?: false,
             manufacturer = Build.MANUFACTURER.orEmpty()
         )
     }

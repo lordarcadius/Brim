@@ -17,6 +17,7 @@ import com.vipuljha.brim.testing.goalChange
 import com.vipuljha.brim.testing.intakeEntry
 import com.vipuljha.brim.testing.reminderEvent
 import java.time.Duration
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.test.runTest
 import org.junit.Test
 
@@ -25,7 +26,8 @@ class ObserveDashboardTest {
     private val goals = FakeGoalRepository(goalChange(day(11, 20), 2000))
     private val intake = FakeIntakeRepository(goals)
     private val events = FakeReminderEventRepository()
-    private val observeDashboard = ObserveDashboard(intake, events, goals, FakeCurrentDay(clock))
+    private val observeDashboard =
+        ObserveDashboard(intake, events, goals, FakeCurrentDay(clock), Dispatchers.Unconfined)
 
     @Test
     fun weekStats_combineIntakeRemindersAndStreaks() = runTest {
@@ -76,7 +78,14 @@ class ObserveDashboardTest {
 
     @Test
     fun allTime_beforeAnyUse_coversJustToday() = runTest {
-        val empty = ObserveDashboard(FakeIntakeRepository(), events, FakeGoalRepository(), FakeCurrentDay(clock))
+        val empty =
+            ObserveDashboard(
+                FakeIntakeRepository(),
+                events,
+                FakeGoalRepository(),
+                FakeCurrentDay(clock),
+                Dispatchers.Unconfined
+            )
 
         empty(range = null).test {
             val stats = awaitItem()

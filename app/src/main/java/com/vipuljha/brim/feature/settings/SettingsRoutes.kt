@@ -45,13 +45,15 @@ import com.vipuljha.brim.ui.TimePickerContent
 import com.vipuljha.brim.ui.amountText
 import com.vipuljha.brim.ui.mvi.CollectEffects
 import com.vipuljha.brim.ui.mvi.OnResume
+import com.vipuljha.brim.ui.rememberNotificationPermission
 import com.vipuljha.brim.ui.rememberPermissionReturn
+import com.vipuljha.brim.ui.tabViewModel
 import com.vipuljha.brim.ui.unitLabel
 import com.vipuljha.brim.ui.volumeText
+import java.time.LocalTime
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import java.time.LocalTime
 
 private enum class SettingsSheet { Goal, Glass, Quick, Erase, Licenses }
 
@@ -61,7 +63,7 @@ fun SettingsRoute(
     onOpenReliability: () -> Unit,
     onOpenPrivacy: () -> Unit,
     onOpenDesignLab: () -> Unit,
-    viewModel: SettingsViewModel = hiltViewModel()
+    viewModel: SettingsViewModel = tabViewModel()
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val context = LocalContext.current
@@ -380,6 +382,7 @@ fun ReliabilityRoute(onBack: () -> Unit, viewModel: ReliabilityViewModel = hiltV
     val state by viewModel.state.collectAsStateWithLifecycle()
     val context = LocalContext.current
     val permissionReturn = rememberPermissionReturn(-(state?.problems?.size ?: 0))
+    val notifications = rememberNotificationPermission { viewModel.refreshDevice() }
     OnResume { viewModel.refreshDevice() }
     CollectEffects(viewModel.effects) { effect ->
         when (effect) {
@@ -389,7 +392,8 @@ fun ReliabilityRoute(onBack: () -> Unit, viewModel: ReliabilityViewModel = hiltV
                 permissionReturn()
                 when (effect.item) {
                     ReliabilityItem.Battery -> SystemSettings.battery(context)
-                    ReliabilityItem.Notifications, ReliabilityItem.Channels -> SystemSettings.notifications(context)
+                    ReliabilityItem.Notifications -> notifications.request()
+                    ReliabilityItem.Channels -> SystemSettings.notifications(context)
                     ReliabilityItem.ExactAlarms -> SystemSettings.exactAlarms(context)
                     ReliabilityItem.FullScreen -> SystemSettings.fullScreenAlerts(context)
                 }

@@ -1,14 +1,14 @@
 package com.vipuljha.brim.domain
 
-import kotlinx.coroutines.delay
-import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.distinctUntilChanged
-import kotlinx.coroutines.flow.flow
 import java.time.Clock
 import java.time.Duration
 import java.time.LocalDate
 import java.time.ZonedDateTime
 import javax.inject.Inject
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.flow
 
 /** The local calendar day, as a value and as a stream that moves on at midnight. */
 interface CurrentDay {

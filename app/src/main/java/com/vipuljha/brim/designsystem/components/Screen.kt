@@ -6,18 +6,27 @@ import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.WindowInsetsSides
+import androidx.compose.foundation.layout.asPaddingValues
+import androidx.compose.foundation.layout.calculateEndPadding
+import androidx.compose.foundation.layout.calculateStartPadding
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListScope
+import androidx.compose.foundation.lazy.LazyListState
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Dp
@@ -61,6 +70,43 @@ fun ScreenColumn(
         Column(Modifier.widthIn(max = maxWidth), verticalArrangement = Arrangement.spacedBy(spacing), content = content)
     }
 }
+
+/**
+ * [ScreenColumn] for long lists: only the visible items are composed. Items are centred and capped
+ * at [maxWidth], with the same insets and spacing.
+ */
+@Composable
+fun ScreenLazyColumn(
+    modifier: Modifier = Modifier,
+    spacing: Dp = BrimSpacing.section,
+    maxWidth: Dp = 640.dp,
+    state: LazyListState = rememberLazyListState(),
+    content: LazyListScope.() -> Unit
+) {
+    val nav = LocalNavigationPadding.current
+    val insets = WindowInsets.safeDrawing.only(
+        WindowInsetsSides.Top + WindowInsetsSides.Horizontal + WindowInsetsSides.Bottom
+    ).asPaddingValues()
+    val direction = LocalLayoutDirection.current
+    val padding = PaddingValues(
+        start = insets.calculateStartPadding(direction) + nav.calculateStartPadding(direction) + BrimSpacing.gutter,
+        end = insets.calculateEndPadding(direction) + nav.calculateEndPadding(direction) + BrimSpacing.gutter,
+        top = insets.calculateTopPadding() + nav.calculateTopPadding() + 16.dp,
+        bottom = insets.calculateBottomPadding() + nav.calculateBottomPadding() + 24.dp
+    )
+    LazyColumn(
+        modifier.fillMaxSize(),
+        state = state,
+        contentPadding = padding,
+        verticalArrangement = Arrangement.spacedBy(spacing),
+        horizontalAlignment = Alignment.CenterHorizontally
+    ) {
+        content()
+    }
+}
+
+/** Caps a [ScreenLazyColumn] item at the screen's content width. */
+fun Modifier.screenItem(maxWidth: Dp = 640.dp): Modifier = widthIn(max = maxWidth).fillMaxWidth()
 
 /** A top-level screen title ("Dashboard", "History"). */
 @Composable

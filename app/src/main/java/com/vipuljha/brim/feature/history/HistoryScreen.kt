@@ -23,7 +23,9 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.lazy.items
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -53,10 +55,14 @@ import com.vipuljha.brim.designsystem.components.GlassLevel
 import com.vipuljha.brim.designsystem.components.LocalNavigationPadding
 import com.vipuljha.brim.designsystem.components.PrimaryButton
 import com.vipuljha.brim.designsystem.components.ScreenColumn
+import com.vipuljha.brim.designsystem.components.ScreenLazyColumn
 import com.vipuljha.brim.designsystem.components.ScreenTitle
+import com.vipuljha.brim.designsystem.components.SlicePosition
 import com.vipuljha.brim.designsystem.components.Stepper
 import com.vipuljha.brim.designsystem.components.UndoToast
+import com.vipuljha.brim.designsystem.components.glassCardSlice
 import com.vipuljha.brim.designsystem.components.pressable
+import com.vipuljha.brim.designsystem.components.screenItem
 import com.vipuljha.brim.designsystem.icons.BrimIcons
 import com.vipuljha.brim.designsystem.theme.BrimShapes
 import com.vipuljha.brim.designsystem.theme.BrimTheme
@@ -113,62 +119,104 @@ fun HistoryScreen(state: HistoryUiState, onIntent: (HistoryIntent) -> Unit, modi
 
 @Composable
 private fun HistoryList(state: HistoryUiState, onIntent: (HistoryIntent) -> Unit, wide: Boolean) {
-    ScreenColumn(spacing = 14.dp, maxWidth = if (wide) 540.dp else 640.dp) {
-        ScreenTitle(
-            stringResource(R.string.history_title),
-            subtitle = stringResource(if (wide) R.string.history_hint_wide else R.string.history_hint)
-        )
-        state.days.forEach { day -> DaySection(day, state, onIntent, wide) }
+    val maxWidth = if (wide) 540.dp else 640.dp
+    val rows = remember(state.days) { historyRows(state.days) }
+    // One lazy item per row, so months of history neither compose at once nor a day at a time.
+    ScreenLazyColumn(spacing = 0.dp, maxWidth = maxWidth) {
+        item(key = "title", contentType = "title") {
+            ScreenTitle(
+                stringResource(R.string.history_title),
+                modifier = Modifier.screenItem(maxWidth),
+                subtitle = stringResource(if (wide) R.string.history_hint_wide else R.string.history_hint)
+            )
+        }
+        items(rows, key = { it.key }, contentType = { it::class }) { row ->
+            val modifier = Modifier.screenItem(maxWidth)
+            when (row) {
+                is HistoryRow.Header -> DayHeader(row.day, state, modifier.padding(top = 20.dp, bottom = 8.dp))
+                is HistoryRow.Item -> DayItem(row, state, onIntent, wide, modifier)
+            }
+        }
+    }
+}
+
+private sealed interface HistoryRow {
+    val key: String
+
+    data class Header(val day: HistoryDay) : HistoryRow {
+        override val key = "day-${day.date.toEpochDay()}"
+    }
+
+    data class Item(val day: HistoryDay, val item: TimelineItem, val position: SlicePosition) : HistoryRow {
+        override val key = "${item::class.simpleName}-${item.id}"
+    }
+}
+
+private fun historyRows(days: List<HistoryDay>): List<HistoryRow> = days.flatMap { day ->
+    listOf(HistoryRow.Header(day)) + day.items.mapIndexed { index, item ->
+        val position = when {
+            day.items.size == 1 -> SlicePosition.Only
+            index == 0 -> SlicePosition.First
+            index == day.items.lastIndex -> SlicePosition.Last
+            else -> SlicePosition.Middle
+        }
+        HistoryRow.Item(day, item, position)
     }
 }
 
 @Composable
-private fun DaySection(day: HistoryDay, state: HistoryUiState, onIntent: (HistoryIntent) -> Unit, wide: Boolean) {
-    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Row(Modifier.padding(start = 4.dp, end = 4.dp, top = 6.dp), verticalAlignment = Alignment.CenterVertically) {
-            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(1.dp)) {
-                BrimText(
-                    dayLabel(day.date, state.today),
-                    BrimTheme.type.option,
-                    modifier = Modifier.semantics {
-                        heading()
-                    }
-                )
-                BrimText(
-                    stringResource(
-                        R.string.history_total,
-                        volumeText(day.totalMl, state.ounces),
-                        volumeText(day.goalMl, state.ounces)
-                    ),
-                    BrimTheme.type.caption.copy(fontWeight = FontWeight.Normal),
-                    color = BrimTheme.colors.ink2
-                )
-            }
-            if (day.goalMet) {
-                Badge(stringResource(R.string.history_goal_met), tone = BadgeTone.Good)
-            } else {
-                Badge("${day.percent}%")
-            }
+private fun DayHeader(day: HistoryDay, state: HistoryUiState, modifier: Modifier = Modifier) {
+    Row(modifier.padding(horizontal = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(1.dp)) {
+            BrimText(
+                dayLabel(day.date, state.today),
+                BrimTheme.type.option,
+                modifier = Modifier.semantics { heading() }
+            )
+            BrimText(
+                stringResource(
+                    R.string.history_total,
+                    volumeText(day.totalMl, state.ounces),
+                    volumeText(day.goalMl, state.ounces)
+                ),
+                BrimTheme.type.caption.copy(fontWeight = FontWeight.Normal),
+                color = BrimTheme.colors.ink2
+            )
         }
-        GlassCard(shape = BrimShapes.card, padding = PaddingValues(0.dp)) {
-            day.items.forEachIndexed { index, item ->
-                if (index > 0) TimelineDivider()
-                if (item is TimelineItem.Drink) {
-                    SwipeToDelete(stringResource(R.string.history_delete), onDelete = {
-                        onIntent(HistoryIntent.Delete(item.id))
-                    }) {
-                        TimelineRow(
-                            item,
-                            state.ounces,
-                            selected = wide && state.edit?.id == item.id,
-                            showChevron = wide,
-                            onClick = { onIntent(HistoryIntent.OpenDrink(item.id)) }
-                        )
-                    }
-                } else {
-                    TimelineRow(item, state.ounces)
-                }
+        if (day.goalMet) {
+            Badge(stringResource(R.string.history_goal_met), tone = BadgeTone.Good)
+        } else {
+            Badge("${day.percent}%")
+        }
+    }
+}
+
+@Composable
+private fun DayItem(
+    row: HistoryRow.Item,
+    state: HistoryUiState,
+    onIntent: (HistoryIntent) -> Unit,
+    wide: Boolean,
+    modifier: Modifier = Modifier
+) {
+    val colors = BrimTheme.colors
+    Column(modifier.glassCardSlice(row.position, colors.glass, colors.edge)) {
+        if (row.position == SlicePosition.Middle || row.position == SlicePosition.Last) TimelineDivider()
+        val item = row.item
+        if (item is TimelineItem.Drink) {
+            SwipeToDelete(stringResource(R.string.history_delete), onDelete = {
+                onIntent(HistoryIntent.Delete(item.id))
+            }) {
+                TimelineRow(
+                    item,
+                    state.ounces,
+                    selected = wide && state.edit?.id == item.id,
+                    showChevron = wide,
+                    onClick = { onIntent(HistoryIntent.OpenDrink(item.id)) }
+                )
             }
+        } else {
+            TimelineRow(item, state.ounces)
         }
     }
 }
@@ -259,9 +307,11 @@ private fun EmptyGlass() {
 
 @Composable
 private fun EditPanel(state: HistoryUiState, onIntent: (HistoryIntent) -> Unit, modifier: Modifier) {
-    Box(modifier
-        .fillMaxSize()
-        .padding(top = 56.dp, end = 32.dp, bottom = 24.dp)) {
+    Box(
+        modifier
+            .fillMaxSize()
+            .padding(top = 56.dp, end = 32.dp, bottom = 24.dp)
+    ) {
         val edit = state.edit
         if (edit == null) {
             BrimText(
@@ -330,16 +380,20 @@ fun ColumnScope.EditDrinkContent(
         decreaseLabel = stringResource(R.string.amount_less, step),
         increaseLabel = stringResource(R.string.amount_more, step)
     )
-    Column(Modifier
-        .clip(BrimShapes.row)
-        .background(colors.surface)
-        .border(1.dp, colors.line, BrimShapes.row)) {
+    Column(
+        Modifier
+            .clip(BrimShapes.row)
+            .background(colors.surface)
+            .border(1.dp, colors.line, BrimShapes.row)
+    ) {
         ValueRow(stringResource(R.string.edit_time), timeText(edit.time)) { onIntent(HistoryIntent.PickTime) }
-        Box(Modifier
-            .padding(horizontal = 16.dp)
-            .fillMaxWidth()
-            .height(1.dp)
-            .background(colors.divider))
+        Box(
+            Modifier
+                .padding(horizontal = 16.dp)
+                .fillMaxWidth()
+                .height(1.dp)
+                .background(colors.divider)
+        )
         ValueRow(stringResource(R.string.edit_day), dayLabel(edit.date, today)) { onIntent(HistoryIntent.PickDay) }
     }
     if (sideBySideButtons) {

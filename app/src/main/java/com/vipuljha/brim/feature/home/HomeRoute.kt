@@ -14,7 +14,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
-import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.vipuljha.brim.R
 import com.vipuljha.brim.designsystem.components.BrimModalSheet
@@ -27,14 +26,16 @@ import com.vipuljha.brim.ui.SystemSettings
 import com.vipuljha.brim.ui.TimePickerContent
 import com.vipuljha.brim.ui.mvi.CollectEffects
 import com.vipuljha.brim.ui.mvi.OnResume
+import com.vipuljha.brim.ui.rememberNotificationPermission
 import com.vipuljha.brim.ui.rememberPermissionReturn
-import kotlinx.coroutines.delay
+import com.vipuljha.brim.ui.tabViewModel
 import java.time.LocalDate
 import java.time.LocalTime
 import java.time.ZoneId
+import kotlinx.coroutines.delay
 
 @Composable
-fun HomeRoute(onOpenReminders: () -> Unit, onOpenHistory: () -> Unit, viewModel: HomeViewModel = hiltViewModel()) {
+fun HomeRoute(onOpenReminders: () -> Unit, onOpenHistory: () -> Unit, viewModel: HomeViewModel = tabViewModel()) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val context = LocalContext.current
     var showAdd by rememberSaveable { mutableStateOf(false) }
@@ -42,6 +43,7 @@ fun HomeRoute(onOpenReminders: () -> Unit, onOpenHistory: () -> Unit, viewModel:
     val haptics = rememberHaptics()
     val reduced = BrimTheme.reducedMotion
     val permissionReturn = rememberPermissionReturn(if (state?.banner is HomeBanner.Attention) 0 else 1)
+    val notifications = rememberNotificationPermission { viewModel.refreshDevice() }
 
     OnResume { viewModel.refreshDevice() }
     CollectEffects(viewModel.effects) { effect ->
@@ -49,11 +51,9 @@ fun HomeRoute(onOpenReminders: () -> Unit, onOpenHistory: () -> Unit, viewModel:
             is HomeEffect.OpenSystemSettings -> {
                 permissionReturn()
                 when (effect.issue) {
-                    ReliabilityIssue.NotificationsOff, ReliabilityIssue.ChannelOff ->
-                        SystemSettings.notifications(context)
-
+                    ReliabilityIssue.NotificationsOff -> notifications.request()
+                    ReliabilityIssue.ChannelOff -> SystemSettings.notifications(context)
                     ReliabilityIssue.ExactAlarmsOff -> SystemSettings.exactAlarms(context)
-
                     ReliabilityIssue.BatteryRestricted -> SystemSettings.battery(context)
                 }
             }

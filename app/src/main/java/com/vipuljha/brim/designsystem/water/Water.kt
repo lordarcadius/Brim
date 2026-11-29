@@ -34,6 +34,7 @@ import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.ShaderBrush
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.clipPath
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalInspectionMode
 import androidx.compose.ui.unit.Dp
@@ -46,7 +47,6 @@ import com.vipuljha.brim.designsystem.theme.BrimColors
 import com.vipuljha.brim.designsystem.theme.BrimMotion
 import com.vipuljha.brim.designsystem.theme.BrimShapes
 import com.vipuljha.brim.designsystem.theme.BrimTheme
-import kotlinx.coroutines.flow.collectLatest
 import kotlin.math.PI
 import kotlin.math.atan2
 import kotlin.math.cos
@@ -54,6 +54,7 @@ import kotlin.math.exp
 import kotlin.math.sin
 import kotlin.math.tan
 import kotlin.random.Random
+import kotlinx.coroutines.flow.collectLatest
 
 private const val CAUSTICS = """
     uniform float2 size;
@@ -164,6 +165,8 @@ fun WaterLayers(
     Box(
         modifier
             .fillMaxSize()
+            // Its own layer: the water redraws every frame without re-recording the screen around it.
+            .graphicsLayer()
             .drawWithCache {
                 val back = Path()
                 val front = Path()
@@ -325,12 +328,16 @@ fun WaterOrb(
 ) {
     val colors = BrimTheme.colors
     GlassBox(modifier.size(size), shape = BrimShapes.full) {
-        Box(Modifier
-            .fillMaxSize()
-            .clip(BrimShapes.full)) {
-            Box(Modifier
+        Box(
+            Modifier
                 .fillMaxSize()
-                .clip(BrimShapes.full)) {
+                .clip(BrimShapes.full)
+        ) {
+            Box(
+                Modifier
+                    .fillMaxSize()
+                    .clip(BrimShapes.full)
+            ) {
                 WaterLayers(level = level, textZone = 0.dp, deepBand = size * 0.48f)
             }
             Box(

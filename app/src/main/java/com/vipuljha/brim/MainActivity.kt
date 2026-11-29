@@ -20,6 +20,7 @@ import com.vipuljha.brim.navigation.AppScreens
 import com.vipuljha.brim.navigation.BrimApp
 import com.vipuljha.brim.ui.DebugPanel
 import com.vipuljha.brim.ui.LocalDesignLab
+import com.vipuljha.brim.ui.LocalTabViewModelStoreOwner
 import dagger.hilt.android.AndroidEntryPoint
 import javax.inject.Inject
 
@@ -55,7 +56,10 @@ class MainActivity : ComponentActivity() {
                 enableEdgeToEdge(statusBarStyle = style, navigationBarStyle = style)
                 onDispose {}
             }
-            CompositionLocalProvider(LocalDesignLab provides debugPanels.firstOrNull()) {
+            CompositionLocalProvider(
+                LocalDesignLab provides debugPanels.firstOrNull(),
+                LocalTabViewModelStoreOwner provides this
+            ) {
                 BrimTheme(darkTheme = dark, dynamicColor = state.dynamicColor) {
                     // Erasing all data sends the app back to onboarding with a fresh back stack.
                     key(state.onboardingCompleted) {

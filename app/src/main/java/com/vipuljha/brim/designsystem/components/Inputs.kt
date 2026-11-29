@@ -55,8 +55,8 @@ import com.vipuljha.brim.designsystem.theme.BrimShapes
 import com.vipuljha.brim.designsystem.theme.BrimTheme
 import com.vipuljha.brim.designsystem.theme.brimShadow
 import com.vipuljha.brim.designsystem.theme.tabular
-import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlin.math.abs
+import kotlinx.coroutines.flow.distinctUntilChanged
 
 /** 50–1,000 ml slider snapping to 50 ml (DESIGN.md §3.9). */
 @Composable
@@ -192,9 +192,12 @@ fun TimeRangeBar(
                 )
             }
         }
-        Row(Modifier
-            .fillMaxWidth()
-            .clearAndSetSemantics {}, horizontalArrangement = Arrangement.SpaceBetween) {
+        Row(
+            Modifier
+                .fillMaxWidth()
+                .clearAndSetSemantics {},
+            horizontalArrangement = Arrangement.SpaceBetween
+        ) {
             hourLabels.forEach { BrimText(it, BrimTheme.type.tag, color = colors.ink2) }
         }
     }
@@ -353,9 +356,12 @@ private fun Wheel(
     ) {
         items(values.size) { index ->
             val distance = abs(index - center)
-            Box(Modifier
-                .height(WHEEL_ITEM)
-                .fillMaxWidth(), contentAlignment = Alignment.Center) {
+            Box(
+                Modifier
+                    .height(WHEEL_ITEM)
+                    .fillMaxWidth(),
+                contentAlignment = Alignment.Center
+            ) {
                 BrimText(
                     values[index],
                     BrimTheme.type.title3.tabular().copy(

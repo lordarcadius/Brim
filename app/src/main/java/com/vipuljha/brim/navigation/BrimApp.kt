@@ -12,12 +12,15 @@ import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.animation.slideOutVertically
 import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
@@ -33,6 +36,7 @@ import androidx.compose.ui.graphics.BlendMode
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.CompositingStrategy
+import androidx.compose.ui.graphics.blur.BlurRadiusSpec
 import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalDensity
@@ -46,12 +50,14 @@ import androidx.navigation3.runtime.entryProvider
 import androidx.navigation3.runtime.rememberNavBackStack
 import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
 import androidx.navigation3.ui.NavDisplay
+import com.vipuljha.brim.designsystem.components.Backdrop
 import com.vipuljha.brim.designsystem.components.BrimBackground
 import com.vipuljha.brim.designsystem.components.LocalNavigationPadding
 import com.vipuljha.brim.designsystem.components.NavItem
 import com.vipuljha.brim.designsystem.components.NavRail
 import com.vipuljha.brim.designsystem.components.TabBar
 import com.vipuljha.brim.designsystem.components.TabBarClearance
+import com.vipuljha.brim.designsystem.components.backdropBlur
 import com.vipuljha.brim.designsystem.components.backdropSource
 import com.vipuljha.brim.designsystem.components.brimBackground
 import com.vipuljha.brim.designsystem.components.rememberBackdrop
@@ -121,17 +127,29 @@ fun BrimApp(screens: BrimScreens, onboardingCompleted: Boolean = true) {
             else -> PaddingValues(bottom = TabBarClearance)
         }
         // The background and screens form the backdrop that the tab bar blurs.
-        BrimBackground(Modifier
-            .fillMaxSize()
-            .backdropSource(backdrop)) {
+        BrimBackground(
+            Modifier
+                .fillMaxSize()
+                .backdropSource(backdrop)
+        ) {
             CompositionLocalProvider(LocalNavigationPadding provides navPadding) {
                 BrimNavDisplay(backStack, navigator, screens, onboardingFinished = {
                     navigator.selectTab(TopLevelDestination.HOME)
                 })
             }
         }
-        StatusBarFade()
         val motion = LocalBrimMotion.current
+        if (backdrop != null) {
+            EdgeBlur(backdrop, top = true)
+            AnimatedVisibility(
+                visible = showNav && !rail,
+                modifier = Modifier.align(Alignment.BottomCenter),
+                enter = fadeIn(motion.effects.spec()),
+                exit = fadeOut(motion.effects.spec())
+            ) { EdgeBlur(backdrop, top = false) }
+        } else {
+            StatusBarFade()
+        }
         AnimatedVisibility(
             visible = showNav && !rail,
             modifier = Modifier.align(Alignment.BottomCenter),
@@ -241,6 +259,49 @@ private fun BrimNavDisplay(
 }
 
 /**
+ * Progressive blur where content scrolls under the system bars: strongest at the screen edge,
+ * sharp where it meets the content, using Compose's native gradient blur. A light tint of the
+ * background keeps the status bar icons and the tab bar readable over busy content.
+ */
+@Composable
+private fun BoxScope.EdgeBlur(backdrop: Backdrop, top: Boolean) {
+    val colors = LocalBrimColors.current
+    val height = if (top) {
+        with(LocalDensity.current) { WindowInsets.statusBars.getTop(this).toDp() } + 28.dp
+    } else {
+        with(LocalDensity.current) { WindowInsets.navigationBars.getBottom(this).toDp() } + TabBarClearance
+    }
+    val tint = if (top) colors.backgroundTop else colors.backgroundBottom
+    val edge = 0.6f
+    Box(
+        Modifier
+            .align(if (top) Alignment.TopCenter else Alignment.BottomCenter)
+            .fillMaxWidth()
+            .height(height)
+            .backdropBlur(
+                backdrop,
+                blur = if (top) EdgeBlurTop else EdgeBlurBottom,
+                fade = Brush.verticalGradient(
+                    if (top) {
+                        listOf(Color.Black, Color.Black, Color.Transparent)
+                    } else {
+                        listOf(Color.Transparent, Color.Black, Color.Black)
+                    }
+                )
+            )
+            .background(
+                Brush.verticalGradient(
+                    if (top) {
+                        listOf(tint.copy(alpha = edge), Color.Transparent)
+                    } else {
+                        listOf(Color.Transparent, tint.copy(alpha = edge))
+                    }
+                )
+            )
+    )
+}
+
+/**
  * Content scrolls under the status bar. Redrawing the app background over that strip, with a
  * soft lower edge, keeps the clock readable and leaves no visible band over the glow.
  */
@@ -269,3 +330,6 @@ private fun BoxScope.StatusBarFade() {
             .brimBackground(colors.backgroundTop, colors.backgroundBottom, colors.backgroundGlow)
     )
 }
+
+private val EdgeBlurTop = BlurRadiusSpec.verticalGradient(24.dp, 4.dp)
+private val EdgeBlurBottom = BlurRadiusSpec.verticalGradient(4.dp, 24.dp)

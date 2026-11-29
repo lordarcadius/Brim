@@ -2,9 +2,9 @@ package com.vipuljha.brim.feature.home
 
 import com.vipuljha.brim.ui.TimelineItem
 import com.vipuljha.brim.ui.format.Greeting
-import kotlinx.collections.immutable.persistentListOf
 import java.time.LocalDate
 import java.time.LocalTime
+import kotlinx.collections.immutable.persistentListOf
 
 /** Fake Home states matching the design canvas, for previews, screenshots and the Design Lab. */
 object HomeSamples {

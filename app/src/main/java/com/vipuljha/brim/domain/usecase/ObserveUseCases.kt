@@ -1,5 +1,6 @@
 package com.vipuljha.brim.domain.usecase
 
+import com.vipuljha.brim.di.DefaultDispatcher
 import com.vipuljha.brim.domain.CurrentDay
 import com.vipuljha.brim.domain.GoalRepository
 import com.vipuljha.brim.domain.IntakeRepository
@@ -11,18 +12,21 @@ import com.vipuljha.brim.model.DateRange
 import com.vipuljha.brim.model.DayProgress
 import com.vipuljha.brim.model.DaySummary
 import com.vipuljha.brim.model.sum
+import javax.inject.Inject
+import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.flatMapLatest
-import javax.inject.Inject
+import kotlinx.coroutines.flow.flowOn
 
 /** Today's drinks, reminders, total and goal; moves on to the new day at midnight. */
 class ObserveToday @Inject constructor(
     private val intake: IntakeRepository,
     private val events: ReminderEventRepository,
     private val goals: GoalRepository,
-    private val currentDay: CurrentDay
+    private val currentDay: CurrentDay,
+    @param:DefaultDispatcher private val dispatcher: CoroutineDispatcher
 ) {
     @OptIn(ExperimentalCoroutinesApi::class)
     operator fun invoke(): Flow<DaySummary> = currentDay.changes().flatMapLatest { day ->
@@ -31,19 +35,22 @@ class ObserveToday @Inject constructor(
         combine(drinks, events.observeEvents(range), goals.observeGoalFor(day)) { entries, dayEvents, goal ->
             DaySummary(day, DayProgress(day, entries.map { it.amount }.sum(), goal), entries, dayEvents)
         }
-    }
+    }.flowOn(dispatcher)
 }
 
 /** Every day with drinks or reminders, newest day first; entries and events inside a day oldest first. */
 class ObserveHistory @Inject constructor(
     private val intake: IntakeRepository,
     private val events: ReminderEventRepository,
-    private val goals: GoalRepository
+    private val goals: GoalRepository,
+    @param:DefaultDispatcher private val dispatcher: CoroutineDispatcher
 ) {
+    // Grouping months of entries is real work; it stays off the main thread.
     operator fun invoke(): Flow<List<DaySummary>> =
-        combine(intake.observeAllEntries(), events.observeAllEvents(), goals.observeChanges()) { entries,
-                                                                                                 all,
-                                                                                                 changes
+        combine(intake.observeAllEntries(), events.observeAllEvents(), goals.observeChanges()) {
+                entries,
+                all,
+                changes
             ->
             val timeline = GoalTimeline(changes)
             val entriesByDay = entries.groupBy { it.localDate }
@@ -57,7 +64,7 @@ class ObserveHistory @Inject constructor(
                     events = eventsByDay[day].orEmpty().sortedBy { it.firedAt }
                 )
             }
-        }
+        }.flowOn(dispatcher)
 }
 
 /** Dashboard numbers for [range], or for all time since first use when it's null. */
@@ -65,7 +72,8 @@ class ObserveDashboard @Inject constructor(
     private val intake: IntakeRepository,
     private val events: ReminderEventRepository,
     private val goals: GoalRepository,
-    private val currentDay: CurrentDay
+    private val currentDay: CurrentDay,
+    @param:DefaultDispatcher private val dispatcher: CoroutineDispatcher
 ) {
     @OptIn(ExperimentalCoroutinesApi::class)
     operator fun invoke(range: DateRange?): Flow<DashboardStats> = currentDay.changes().flatMapLatest { today ->
@@ -87,5 +95,5 @@ class ObserveDashboard @Inject constructor(
                 allTime = calculator.allTime()
             )
         }
-    }
+    }.flowOn(dispatcher)
 }

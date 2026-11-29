@@ -6,9 +6,9 @@ import android.content.Intent
 import com.vipuljha.brim.di.ApplicationScope
 import com.vipuljha.brim.domain.reminders.ReminderAction
 import dagger.hilt.android.AndroidEntryPoint
+import javax.inject.Inject
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
-import javax.inject.Inject
 
 /** Runs [block] off the main thread and keeps the receiver alive until it finishes (a few seconds at most). */
 private fun BroadcastReceiver.work(scope: CoroutineScope, block: suspend () -> Unit) {

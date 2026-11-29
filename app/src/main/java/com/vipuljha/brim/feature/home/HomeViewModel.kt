@@ -27,6 +27,10 @@ import com.vipuljha.brim.ui.TimelineItem
 import com.vipuljha.brim.ui.format.greetingFor
 import com.vipuljha.brim.ui.mvi.MviViewModel
 import dagger.hilt.android.lifecycle.HiltViewModel
+import java.time.Clock
+import java.time.Duration
+import java.time.Instant
+import javax.inject.Inject
 import kotlinx.collections.immutable.toImmutableList
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.delay
@@ -34,16 +38,14 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.shareIn
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-import java.time.Clock
-import java.time.Duration
-import java.time.Instant
-import javax.inject.Inject
 
 sealed interface HomeEffect {
     data class OpenSystemSettings(val issue: ReliabilityIssue) : HomeEffect
@@ -78,10 +80,14 @@ class HomeViewModel @Inject constructor(
     private val clock: Clock
 ) : MviViewModel<HomeUiState?, HomeIntent, HomeEffect>() {
     private val local = MutableStateFlow(HomeLocal())
-    private val today = observeToday()
-    private val settings = observeSettings()
-    private val streak = today.map { it.date }.flatMapLatest { day -> observeDashboard(DateRange.weekOf(day)) }
+
+    // Shared, so the screen, the streak and the celebration watch one set of database queries.
+    private val today = observeToday().shareIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), replay = 1)
+    private val settings = observeSettings().shareIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), replay = 1)
+    private val streak = today.map { it.date }.distinctUntilChanged()
+        .flatMapLatest { day -> observeDashboard(DateRange.weekOf(day)) }
         .map { it.streaks.current }
+        .distinctUntilChanged()
 
     /** Ticks at the start of every minute, so "in 42 min" stays true. */
     private val minutes = flow {
@@ -91,11 +97,12 @@ class HomeViewModel @Inject constructor(
         }
     }
 
-    override val state: StateFlow<HomeUiState?> = combine(today, settings, streak, device.status, local) { day,
-                                                                                                           settings,
-                                                                                                           streak,
-                                                                                                           status,
-                                                                                                           local
+    override val state: StateFlow<HomeUiState?> = combine(today, settings, streak, device.status, local) {
+            day,
+            settings,
+            streak,
+            status,
+            local
         ->
         Inputs(day, settings, streak, status, local)
     }.combine(minutes) { inputs, now -> inputs.toState(now) }

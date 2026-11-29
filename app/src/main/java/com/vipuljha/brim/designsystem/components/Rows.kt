@@ -88,11 +88,13 @@ fun SettingRow(
 
 @Composable
 fun RowDivider(modifier: Modifier = Modifier, inset: Int = 0) {
-    Box(modifier
-        .padding(start = inset.dp)
-        .fillMaxWidth()
-        .height(1.dp)
-        .background(BrimTheme.colors.divider))
+    Box(
+        modifier
+            .padding(start = inset.dp)
+            .fillMaxWidth()
+            .height(1.dp)
+            .background(BrimTheme.colors.divider)
+    )
 }
 
 /** Settings group header ("Reminders", "Your data"). */

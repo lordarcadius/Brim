@@ -1,10 +1,7 @@
 package com.vipuljha.brim.feature.onboarding
 
-import android.Manifest
-import android.os.Build
-import androidx.activity.compose.rememberLauncherForActivityResult
-import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -19,6 +16,7 @@ import com.vipuljha.brim.ui.SystemSettings
 import com.vipuljha.brim.ui.TimePickerContent
 import com.vipuljha.brim.ui.mvi.CollectEffects
 import com.vipuljha.brim.ui.mvi.OnResume
+import com.vipuljha.brim.ui.rememberNotificationPermission
 import com.vipuljha.brim.ui.rememberPermissionReturn
 import java.time.LocalTime
 
@@ -27,32 +25,19 @@ fun OnboardingRoute(onFinished: () -> Unit, viewModel: OnboardingViewModel = hil
     val state by viewModel.state.collectAsStateWithLifecycle()
     val context = LocalContext.current
     var picking by rememberSaveable { mutableStateOf<Boolean?>(null) }
-    val notificationPermission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) {
-        viewModel.refreshDevice()
-    }
+    val notifications = rememberNotificationPermission { viewModel.refreshDevice() }
+    LaunchedEffect(notifications.blocked) { viewModel.setNotificationsBlocked(notifications.blocked) }
     val permissionReturn = rememberPermissionReturn(state.permissions.grantedCount)
 
     OnResume { viewModel.refreshDevice() }
     CollectEffects(viewModel.effects) { effect ->
         if (effect !is OnboardingEffect.PickTime && effect != OnboardingEffect.Finished) permissionReturn()
         when (effect) {
-            OnboardingEffect.RequestNotifications ->
-                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
-                    state.permissions.notifications == PermissionStatus.NotAsked
-                ) {
-                    notificationPermission.launch(Manifest.permission.POST_NOTIFICATIONS)
-                } else {
-                    SystemSettings.notifications(context)
-                }
-
+            OnboardingEffect.RequestNotifications -> notifications.request()
             OnboardingEffect.OpenExactAlarmSettings -> SystemSettings.exactAlarms(context)
-
             OnboardingEffect.OpenBatterySettings -> SystemSettings.battery(context)
-
             OnboardingEffect.OpenFullScreenSettings -> SystemSettings.fullScreenAlerts(context)
-
             is OnboardingEffect.PickTime -> picking = effect.wake
-
             OnboardingEffect.Finished -> onFinished()
         }
     }

@@ -11,6 +11,9 @@ import com.vipuljha.brim.model.Volume
 import com.vipuljha.brim.model.VolumeUnit
 import com.vipuljha.brim.ui.mvi.MviViewModel
 import dagger.hilt.android.lifecycle.HiltViewModel
+import java.time.Duration
+import java.time.LocalTime
+import javax.inject.Inject
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -18,9 +21,6 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-import java.time.Duration
-import java.time.LocalTime
-import javax.inject.Inject
 
 sealed interface OnboardingEffect {
     data object RequestNotifications : OnboardingEffect
@@ -36,7 +36,7 @@ sealed interface OnboardingEffect {
     data object Finished : OnboardingEffect
 }
 
-/** Which permission rows the user has already tapped, so "not allowed" can show as denied. */
+/** Which permission rows the user has already tapped (for notifications: is it blocked), so "not allowed" can show as denied. */
 private data class Asked(
     val notifications: Boolean = false,
     val exact: Boolean = false,
@@ -53,9 +53,10 @@ class OnboardingViewModel @Inject constructor(
     private val choices = MutableStateFlow(OnboardingUiState())
     private val asked = MutableStateFlow(Asked())
 
-    override val state: StateFlow<OnboardingUiState> = combine(choices, asked, device.status) { choices,
-                                                                                                asked,
-                                                                                                status
+    override val state: StateFlow<OnboardingUiState> = combine(choices, asked, device.status) {
+            choices,
+            asked,
+            status
         ->
         choices.copy(permissions = permissions(status, asked))
     }.stateIn(viewModelScope, SharingStarted.Eagerly, OnboardingUiState())
@@ -84,10 +85,7 @@ class OnboardingViewModel @Inject constructor(
 
             OnboardingIntent.PickBed -> emit(OnboardingEffect.PickTime(wake = false))
 
-            OnboardingIntent.RequestNotifications -> {
-                asked.update { it.copy(notifications = true) }
-                emit(OnboardingEffect.RequestNotifications)
-            }
+            OnboardingIntent.RequestNotifications -> emit(OnboardingEffect.RequestNotifications)
 
             OnboardingIntent.RequestExactAlarms -> {
                 asked.update { it.copy(exact = true) }
@@ -113,6 +111,9 @@ class OnboardingViewModel @Inject constructor(
     fun setBed(time: LocalTime) = choices.update { it.copy(bed = time) }
 
     fun refreshDevice() = device.refresh()
+
+    /** Whether Android will still show its notification dialog; once blocked, the row offers settings. */
+    fun setNotificationsBlocked(blocked: Boolean) = asked.update { it.copy(notifications = blocked) }
 
     private fun finish() {
         val c = choices.value

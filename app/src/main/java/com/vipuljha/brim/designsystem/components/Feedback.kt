@@ -193,10 +193,13 @@ fun IconTile(
     tint: Color = BrimTheme.colors.accentText,
     background: Color = BrimTheme.colors.accentSoft
 ) {
-    Box(modifier
-        .size(36.dp)
-        .clip(BrimShapes.m)
-        .background(background), contentAlignment = Alignment.Center) {
+    Box(
+        modifier
+            .size(36.dp)
+            .clip(BrimShapes.m)
+            .background(background),
+        contentAlignment = Alignment.Center
+    ) {
         BrimIcon(icon, contentDescription = null, size = 18.dp, tint = tint)
     }
 }

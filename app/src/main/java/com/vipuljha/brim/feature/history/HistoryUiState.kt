@@ -2,10 +2,10 @@ package com.vipuljha.brim.feature.history
 
 import androidx.compose.runtime.Immutable
 import com.vipuljha.brim.ui.TimelineItem
-import kotlinx.collections.immutable.ImmutableList
-import kotlinx.collections.immutable.persistentListOf
 import java.time.LocalDate
 import java.time.LocalTime
+import kotlinx.collections.immutable.ImmutableList
+import kotlinx.collections.immutable.persistentListOf
 
 @Immutable
 data class HistoryDay(val date: LocalDate, val totalMl: Int, val goalMl: Int, val items: ImmutableList<TimelineItem>) {

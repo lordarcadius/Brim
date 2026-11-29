@@ -13,10 +13,10 @@ import com.vipuljha.brim.domain.SettingsRepository
 import com.vipuljha.brim.domain.reminders.AlarmPlan
 import com.vipuljha.brim.domain.reminders.ReminderEngine
 import dagger.hilt.android.qualifiers.ApplicationContext
-import kotlinx.coroutines.flow.first
 import java.time.Clock
 import javax.inject.Inject
 import javax.inject.Singleton
+import kotlinx.coroutines.flow.first
 
 /**
  * Keeps exactly one alarm registered: the earliest thing reminders need next (PLAN §5.6).

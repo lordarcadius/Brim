@@ -48,9 +48,9 @@ import androidx.compose.ui.unit.dp
 import com.vipuljha.brim.designsystem.components.BrimText
 import com.vipuljha.brim.designsystem.theme.BrimShapes
 import com.vipuljha.brim.designsystem.theme.BrimTheme
+import kotlin.math.roundToInt
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
-import kotlin.math.roundToInt
 
 /** One bar; [value] null means no data yet (an empty slot). */
 @Immutable
@@ -178,9 +178,11 @@ fun BarChart(
                     .clearAndSetSemantics {}
             )
         }
-        Row(Modifier
-            .fillMaxWidth()
-            .clearAndSetSemantics {}) {
+        Row(
+            Modifier
+                .fillMaxWidth()
+                .clearAndSetSemantics {}
+        ) {
             bars.forEachIndexed { index, bar ->
                 BrimText(
                     bar.label,
@@ -213,9 +215,12 @@ data class HeatCell(
 fun MonthHeatmap(cells: List<HeatCell>, weekdayLabels: List<String>, modifier: Modifier = Modifier) {
     val colors = BrimTheme.colors
     Column(modifier, verticalArrangement = Arrangement.spacedBy(6.dp)) {
-        Row(Modifier
-            .fillMaxWidth()
-            .clearAndSetSemantics {}, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+        Row(
+            Modifier
+                .fillMaxWidth()
+                .clearAndSetSemantics {},
+            horizontalArrangement = Arrangement.spacedBy(6.dp)
+        ) {
             weekdayLabels.forEach {
                 BrimText(
                     it,
@@ -301,18 +306,22 @@ fun HeatLegend(lessLabel: String, moreLabel: String, metLabel: String, modifier:
         Row(horizontalArrangement = Arrangement.spacedBy(5.dp), verticalAlignment = Alignment.CenterVertically) {
             BrimText(lessLabel, BrimTheme.type.micro.copy(fontWeight = FontWeight.Normal), color = colors.ink2)
             listOf(colors.heat1, colors.heat2, colors.heat3).forEach {
-                Box(Modifier
-                    .size(14.dp)
-                    .clip(BrimShapes.xs)
-                    .background(it))
+                Box(
+                    Modifier
+                        .size(14.dp)
+                        .clip(BrimShapes.xs)
+                        .background(it)
+                )
             }
             BrimText(moreLabel, BrimTheme.type.micro.copy(fontWeight = FontWeight.Normal), color = colors.ink2)
         }
         Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
-            Box(Modifier
-                .size(14.dp)
-                .clip(BrimShapes.xs)
-                .background(colors.button))
+            Box(
+                Modifier
+                    .size(14.dp)
+                    .clip(BrimShapes.xs)
+                    .background(colors.button)
+            )
             BrimText(metLabel, BrimTheme.type.micro.copy(fontWeight = FontWeight.Normal), color = colors.ink2)
         }
     }
@@ -366,9 +375,12 @@ fun HourChart(
                 drawPath(line, colors.accent, style = Stroke(2.5.dp.toPx(), cap = StrokeCap.Round))
             }
         }
-        Row(Modifier
-            .fillMaxWidth()
-            .clearAndSetSemantics {}, horizontalArrangement = Arrangement.SpaceBetween) {
+        Row(
+            Modifier
+                .fillMaxWidth()
+                .clearAndSetSemantics {},
+            horizontalArrangement = Arrangement.SpaceBetween
+        ) {
             axisLabels.forEach { BrimText(it, BrimTheme.type.tag, color = colors.ink2) }
         }
     }
@@ -388,11 +400,13 @@ fun OutcomeBar(slices: List<OutcomeSlice>, modifier: Modifier = Modifier) {
     val spatial = BrimTheme.motion.spatial
     LaunchedEffect(slices) { if (!reduced) grow.animateTo(1f, spatial.spec()) }
     Column(modifier, verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        Canvas(Modifier
-            .fillMaxWidth()
-            .height(12.dp)
-            .clip(BrimShapes.full)
-            .clearAndSetSemantics {}) {
+        Canvas(
+            Modifier
+                .fillMaxWidth()
+                .height(12.dp)
+                .clip(BrimShapes.full)
+                .clearAndSetSemantics {}
+        ) {
             var x = 0f
             slices.forEachIndexed { index, slice ->
                 val w = size.width * slice.count / total * grow.value
@@ -407,10 +421,12 @@ fun OutcomeBar(slices: List<OutcomeSlice>, modifier: Modifier = Modifier) {
                     horizontalArrangement = Arrangement.spacedBy(6.dp),
                     modifier = Modifier.semantics(mergeDescendants = true) {}
                 ) {
-                    Box(Modifier
-                        .size(10.dp)
-                        .clip(BrimShapes.full)
-                        .background(palette[index % palette.size]))
+                    Box(
+                        Modifier
+                            .size(10.dp)
+                            .clip(BrimShapes.full)
+                            .background(palette[index % palette.size])
+                    )
                     BrimText(slice.label, BrimTheme.type.caption, color = colors.ink2)
                     BrimText(slice.count.toString(), BrimTheme.type.heading.copy(fontWeight = FontWeight(650)))
                 }

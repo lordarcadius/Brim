@@ -2,12 +2,12 @@ package com.vipuljha.brim.feature.settings
 
 import androidx.compose.runtime.Immutable
 import com.vipuljha.brim.feature.home.PauseEnd
+import java.time.DayOfWeek
+import java.time.LocalTime
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.ImmutableSet
 import kotlinx.collections.immutable.persistentListOf
 import kotlinx.collections.immutable.toImmutableSet
-import java.time.DayOfWeek
-import java.time.LocalTime
 
 enum class ThemeChoice { Automatic, Light, Dark }
 

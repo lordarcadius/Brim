@@ -108,9 +108,12 @@ private fun CompactHome(state: HomeUiState, onIntent: (HomeIntent) -> Unit) {
     ScreenColumn {
         HomeHeader(state)
         BannerSlot(state.banner, onIntent)
-        HeroCard(state, Modifier
-            .fillMaxWidth()
-            .height(heroHeight))
+        HeroCard(
+            state,
+            Modifier
+                .fillMaxWidth()
+                .height(heroHeight)
+        )
         StatsOrGoal(state, onIntent)
         Actions(state, onIntent)
     }
@@ -122,12 +125,18 @@ private fun MediumHome(state: HomeUiState, onIntent: (HomeIntent) -> Unit) {
         HomeHeader(state)
         BannerSlot(state.banner, onIntent)
         Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
-            HeroCard(state, Modifier
-                .weight(1.1f)
-                .height(440.dp))
-            Column(Modifier
-                .weight(0.9f)
-                .height(440.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            HeroCard(
+                state,
+                Modifier
+                    .weight(1.1f)
+                    .height(440.dp)
+            )
+            Column(
+                Modifier
+                    .weight(0.9f)
+                    .height(440.dp),
+                verticalArrangement = Arrangement.spacedBy(12.dp)
+            ) {
                 StatsOrGoal(state, onIntent, stacked = true)
                 Spacer(Modifier.weight(1f))
                 Actions(state, onIntent, quickColumns = 2)
@@ -143,19 +152,30 @@ private fun ExpandedHome(state: HomeUiState, onIntent: (HomeIntent) -> Unit) {
         HomeHeader(state)
         BannerSlot(state.banner, onIntent)
         Row(horizontalArrangement = Arrangement.spacedBy(20.dp)) {
-            HeroCard(state, Modifier
-                .weight(1.2f)
-                .height(620.dp))
-            Column(Modifier
-                .weight(1f)
-                .height(620.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            HeroCard(
+                state,
+                Modifier
+                    .weight(1.2f)
+                    .height(620.dp)
+            )
+            Column(
+                Modifier
+                    .weight(1f)
+                    .height(620.dp),
+                verticalArrangement = Arrangement.spacedBy(12.dp)
+            ) {
                 StatsOrGoal(state, onIntent, stacked = true)
                 Spacer(Modifier.weight(1f))
                 Actions(state, onIntent, quickColumns = 2)
             }
-            TodayCard(state, onIntent, maxRows = 9, modifier = Modifier
-                .weight(1f)
-                .height(620.dp))
+            TodayCard(
+                state,
+                onIntent,
+                maxRows = 9,
+                modifier = Modifier
+                    .weight(1f)
+                    .height(620.dp)
+            )
         }
     }
 }
@@ -411,12 +431,19 @@ private fun StatTiles(state: HomeUiState, onIntent: (HomeIntent) -> Unit, stacke
         }
     } else {
         Row(Modifier.height(IntrinsicSize.Max), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            NextTile(state, onIntent, Modifier
-                .weight(1f)
-                .fillMaxHeight())
-            StreakTile(state, Modifier
-                .weight(1f)
-                .fillMaxHeight())
+            NextTile(
+                state,
+                onIntent,
+                Modifier
+                    .weight(1f)
+                    .fillMaxHeight()
+            )
+            StreakTile(
+                state,
+                Modifier
+                    .weight(1f)
+                    .fillMaxHeight()
+            )
         }
     }
 }

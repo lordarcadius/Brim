@@ -3,10 +3,10 @@ package com.vipuljha.brim.domain.usecase
 import com.vipuljha.brim.domain.GoalRepository
 import com.vipuljha.brim.model.GoalChange
 import com.vipuljha.brim.model.Volume
-import kotlinx.coroutines.flow.Flow
 import java.time.Clock
 import java.time.LocalDate
 import javax.inject.Inject
+import kotlinx.coroutines.flow.Flow
 
 /**
  * Sets the daily goal from today on; past days keep the goal they had.

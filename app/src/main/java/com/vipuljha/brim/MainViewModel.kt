@@ -5,11 +5,11 @@ import androidx.lifecycle.viewModelScope
 import com.vipuljha.brim.domain.usecase.ObserveSettings
 import com.vipuljha.brim.model.ThemeMode
 import dagger.hilt.android.lifecycle.HiltViewModel
+import javax.inject.Inject
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
-import javax.inject.Inject
 
 /** What the whole app needs before drawing: onboarding done or not, and the theme. */
 data class AppUiState(val onboardingCompleted: Boolean, val theme: ThemeMode, val dynamicColor: Boolean)

@@ -15,6 +15,7 @@ import com.vipuljha.brim.domain.usecase.UndoLog
 import com.vipuljha.brim.domain.usecase.UpdateSettings
 import com.vipuljha.brim.model.DeviceStatus
 import com.vipuljha.brim.model.UserSettings
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 
@@ -44,9 +45,9 @@ class TestGraph(settings: UserSettings = UserSettings(onboardingCompleted = true
     val deleteIntake = DeleteIntake(intake, scheduler)
     val restoreIntake = RestoreIntake(intake, events, scheduler)
     val editIntake = EditIntake(intake, scheduler, clock)
-    val observeToday = ObserveToday(intake, events, goals, currentDay)
-    val observeHistory = ObserveHistory(intake, events, goals)
-    val observeDashboard = ObserveDashboard(intake, events, goals, currentDay)
+    val observeToday = ObserveToday(intake, events, goals, currentDay, Dispatchers.Unconfined)
+    val observeHistory = ObserveHistory(intake, events, goals, Dispatchers.Unconfined)
+    val observeDashboard = ObserveDashboard(intake, events, goals, currentDay, Dispatchers.Unconfined)
     val observeSettings = ObserveSettings(this.settings)
     val updateSettings = UpdateSettings(this.settings, events, scheduler, clock)
     val setGoal = SetGoal(goals, clock)

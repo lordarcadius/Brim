@@ -65,7 +65,7 @@ fun TabBar(
             .brimShadow(BrimShapes.full, BrimElevation.card(colors))
             .clip(BrimShapes.full)
             .backdropBlur(backdrop, BrimShapes.full)
-            .background(colors.glassStrong)
+            .background(if (backdrop != null) colors.barGlass else colors.glassStrong)
             .border(1.dp, colors.edge, BrimShapes.full)
             .padding(8.dp)
     ) {
@@ -80,15 +80,23 @@ fun TabBar(
                     .background(colors.accentSoft)
             )
         }
-        Row(Modifier
-            .fillMaxSize()
-            .selectableGroup()) {
+        Row(
+            Modifier
+                .fillMaxSize()
+                .selectableGroup()
+        ) {
             items.forEachIndexed { index, item ->
-                NavButton(item, index == selectedIndex, hideLabels, {
-                    onSelect(index)
-                }, Modifier
-                    .weight(1f)
-                    .fillMaxHeight())
+                NavButton(
+                    item,
+                    index == selectedIndex,
+                    hideLabels,
+                    {
+                        onSelect(index)
+                    },
+                    Modifier
+                        .weight(1f)
+                        .fillMaxHeight()
+                )
             }
         }
     }

@@ -13,7 +13,6 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
-import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.vipuljha.brim.R
 import com.vipuljha.brim.designsystem.components.BrimModalSheet
@@ -23,12 +22,13 @@ import com.vipuljha.brim.designsystem.rememberHaptics
 import com.vipuljha.brim.ui.TimePickerContent
 import com.vipuljha.brim.ui.mvi.CollectEffects
 import com.vipuljha.brim.ui.shortDateText
-import kotlinx.coroutines.delay
+import com.vipuljha.brim.ui.tabViewModel
 import java.time.LocalDate
 import java.time.LocalTime
+import kotlinx.coroutines.delay
 
 @Composable
-fun HistoryRoute(viewModel: HistoryViewModel = hiltViewModel()) {
+fun HistoryRoute(viewModel: HistoryViewModel = tabViewModel()) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     var pickTime by rememberSaveable { mutableStateOf<LocalTime?>(null) }
     var pickDay by rememberSaveable { mutableStateOf<LocalDate?>(null) }

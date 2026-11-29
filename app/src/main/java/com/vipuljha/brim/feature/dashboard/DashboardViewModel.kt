@@ -6,9 +6,14 @@ import com.vipuljha.brim.domain.usecase.ObserveDashboard
 import com.vipuljha.brim.domain.usecase.ObserveSettings
 import com.vipuljha.brim.model.DashboardStats
 import com.vipuljha.brim.model.DateRange
+import com.vipuljha.brim.model.GoalPeriod as ModelGoalPeriod
 import com.vipuljha.brim.model.VolumeUnit
 import com.vipuljha.brim.ui.mvi.MviViewModel
 import dagger.hilt.android.lifecycle.HiltViewModel
+import java.time.LocalDate
+import java.time.YearMonth
+import javax.inject.Inject
+import kotlin.math.roundToInt
 import kotlinx.collections.immutable.toImmutableList
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -19,11 +24,6 @@ import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
-import java.time.LocalDate
-import java.time.YearMonth
-import javax.inject.Inject
-import kotlin.math.roundToInt
-import com.vipuljha.brim.model.GoalPeriod as ModelGoalPeriod
 
 /** Which period is on screen: a range and how many weeks or months back from the current one. */
 private data class Selection(val range: DashboardRange = DashboardRange.Week, val back: Int = 0, val bar: Int? = null)

@@ -8,19 +8,24 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.scale
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.vipuljha.brim.designsystem.theme.BrimElevation
+import com.vipuljha.brim.designsystem.theme.BrimRadius
 import com.vipuljha.brim.designsystem.theme.BrimShapes
 import com.vipuljha.brim.designsystem.theme.BrimTheme
 import com.vipuljha.brim.designsystem.theme.LocalContentColor
@@ -83,6 +88,39 @@ fun GlassCard(
             .padding(padding),
         content = content
     )
+}
+
+/** Where a row sits in a card that a lazy list draws one row at a time. */
+enum class SlicePosition { First, Middle, Last, Only }
+
+/**
+ * One row of a [GlassCard] split across lazy list items, so long lists compose a row at a time.
+ * Corners and the border appear only on the card's outer edges.
+ */
+fun Modifier.glassCardSlice(position: SlicePosition, fill: Color, edge: Color, radius: Dp = BrimRadius.card): Modifier {
+    val top = position == SlicePosition.First || position == SlicePosition.Only
+    val bottom = position == SlicePosition.Last || position == SlicePosition.Only
+    val shape = RoundedCornerShape(
+        topStart = if (top) radius else 0.dp,
+        topEnd = if (top) radius else 0.dp,
+        bottomStart = if (bottom) radius else 0.dp,
+        bottomEnd = if (bottom) radius else 0.dp
+    )
+    return clip(shape).drawBehind {
+        val r = radius.toPx()
+        val stroke = 1.dp.toPx()
+        // The whole card's outline, stretched past the inner edges so only the outer ones show.
+        val from = if (top) stroke / 2f else -r - stroke
+        val to = if (bottom) size.height - stroke / 2f else size.height + r + stroke
+        drawRect(fill)
+        drawRoundRect(
+            edge,
+            topLeft = Offset(stroke / 2f, from),
+            size = Size(size.width - stroke, to - from),
+            cornerRadius = CornerRadius(r),
+            style = Stroke(stroke)
+        )
+    }
 }
 
 /** A glass box without padding or a column, for custom layouts such as the water card. */
