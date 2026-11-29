@@ -15,6 +15,11 @@ val BrimSavedStateConfiguration = SavedStateConfiguration {
             subclass(BrimKey.Dashboard::class)
             subclass(BrimKey.History::class)
             subclass(BrimKey.Settings::class)
+            subclass(BrimKey.Reminders::class)
+            subclass(BrimKey.ReminderStyle::class)
+            subclass(BrimKey.Reliability::class)
+            subclass(BrimKey.Privacy::class)
+            subclass(BrimKey.DesignLab::class)
         }
     }
 }

@@ -21,6 +21,7 @@ import com.github.takahirom.roborazzi.captureRoboImage
 import com.google.common.truth.Truth.assertThat
 import com.vipuljha.brim.designsystem.theme.BrimTheme
 import com.vipuljha.brim.navigation.BrimApp
+import com.vipuljha.brim.navigation.PrototypeScreens
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -73,14 +74,14 @@ class SetupScreenshotTest {
     @Test
     @Config(qualifiers = RobolectricDeviceQualifiers.MediumPhone)
     fun appShellPhone() {
-        compose.setContent { BrimTheme { BrimApp() } }
+        compose.setContent { BrimTheme(reducedMotion = true) { BrimApp(PrototypeScreens) } }
         compose.onRoot().captureRoboImage("setup/app-shell-phone.png")
     }
 
     @Test
     @Config(qualifiers = RobolectricDeviceQualifiers.MediumTablet)
     fun appShellTablet() {
-        compose.setContent { BrimTheme { BrimApp() } }
+        compose.setContent { BrimTheme(reducedMotion = true) { BrimApp(PrototypeScreens) } }
         compose.onRoot().captureRoboImage("setup/app-shell-tablet.png")
     }
 }

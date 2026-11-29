@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="home_greeting_morning">Good morning</string>
+    <string name="home_greeting_afternoon">Good afternoon</string>
+    <string name="home_greeting_evening">Good evening</string>
+    <string name="home_today">Today</string>
+    <string name="home_to_go">%1$s to go</string>
+    <string name="home_goal_reached">Goal reached</string>
+    <string name="home_goal_line">Goal %1$s</string>
+    <string name="home_goal_full">%1$s of %2$s</string>
+    <string name="home_badge_done">Done</string>
+    <string name="home_progress_description">Today\'s progress: %1$s of %2$s, %3$d%%. %4$s</string>
+
+    <string name="home_next_reminder">Next reminder</string>
+    <string name="home_reminders">Reminders</string>
+    <string name="home_paused">Paused</string>
+    <string name="home_off">Off</string>
+    <string name="home_until">until %1$s</string>
+    <string name="home_until_tomorrow">until tomorrow</string>
+    <string name="home_until_resumed">until you resume</string>
+    <string name="home_in_duration">in %1$s</string>
+    <string name="home_now">now</string>
+    <string name="home_may_be_late">may be a few min late</string>
+    <string name="home_tomorrow">tomorrow</string>
+    <string name="home_streak">Streak</string>
+    <plurals name="home_streak_days">
+        <item quantity="one">%d day</item>
+        <item quantity="other">%d days</item>
+    </plurals>
+    <string name="home_streak_starts">Starts today</string>
+    <plurals name="home_goal_card_body">
+        <item quantity="one">Nicely done.</item>
+        <item quantity="other">%d days in a row. Nicely done.</item>
+    </plurals>
+    <string name="home_pause_today">Pause today</string>
+    <string name="home_log">Log %1$s</string>
+    <string name="home_other">Other</string>
+    <string name="home_added">Added %1$s</string>
+    <string name="home_see_all">See all</string>
+
+    <string name="banner_paused_until">Reminders paused until %1$s</string>
+    <string name="banner_paused_tomorrow">Reminders paused until tomorrow</string>
+    <string name="banner_paused_indefinite">Reminders paused until you turn them back on</string>
+    <string name="banner_notifications_title">Reminders can\'t appear</string>
+    <string name="banner_notifications_body">Notifications are turned off for Brim.</string>
+    <string name="banner_channel_title">Reminders are muted</string>
+    <string name="banner_channel_body">Reminder alerts are turned off in system settings.</string>
+    <string name="banner_late_title">Reminders may come late</string>
+    <string name="banner_exact_body">On-time reminders are turned off.</string>
+    <string name="banner_battery_body">Battery is set to Restricted.</string>
+
+    <string name="add_title">Add a drink</string>
+    <string name="add_when">When</string>
+    <string name="add_now">Now · %1$s</string>
+    <string name="add_today_at">Today · %1$s</string>
+    <string name="add_yesterday_at">Yesterday · %1$s</string>
+    <string name="add_button">Add %1$s</string>
+</resources>

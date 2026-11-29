@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="history_title">History</string>
+    <string name="history_hint">Tap a drink to change it. Swipe left to delete.</string>
+    <string name="history_hint_wide">Select a drink to change it. Swipe left to delete.</string>
+    <string name="history_today">Today</string>
+    <string name="history_yesterday">Yesterday</string>
+    <string name="history_total">%1$s of %2$s</string>
+    <string name="history_goal_met">Goal met</string>
+    <string name="history_empty_title">No drinks yet</string>
+    <string name="history_empty_body">Log one from Home and it shows up here, together with your reminders.</string>
+    <string name="history_log">Log %1$s</string>
+    <string name="history_delete">Delete</string>
+    <string name="history_deleted">Deleted %1$s</string>
+    <string name="history_select_hint">Select a drink on the left to change it.</string>
+
+    <string name="edit_title">Edit drink</string>
+    <string name="edit_time">Time</string>
+    <string name="edit_day">Day</string>
+    <string name="edit_delete">Delete drink</string>
+    <string name="edit_subtitle">%1$s · %2$s · %3$s</string>
+</resources>

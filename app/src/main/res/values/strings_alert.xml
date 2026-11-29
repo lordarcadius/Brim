@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="alert_reminder_label">Reminder · %1$s</string>
+    <string name="alert_alarm_label">Alarm · %1$s</string>
+    <string name="alert_title">Time for a glass of water</string>
+    <string name="alert_progress">You\'re at %1$s of %2$s today</string>
+    <string name="alert_drank">I drank</string>
+    <string name="alert_logged">Logged</string>
+    <string name="alert_snooze_for">Snooze for %1$s</string>
+    <string name="alert_remind_at">Remind me at %1$s</string>
+    <string name="alert_not_now">Not now</string>
+</resources>

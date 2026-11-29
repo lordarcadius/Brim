@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <string name="onb_step">%1$d of %2$d</string>
+    <string name="onb_welcome_title">Drink enough water, without thinking about it</string>
+    <string name="onb_welcome_body">Brim reminds you at the right moments and logs a glass in one tap.</string>
+    <string name="onb_feature_fit_title">Reminders that fit your day</string>
+    <string name="onb_feature_fit_body">Only during the hours you choose.</string>
+    <string name="onb_feature_tap_title">One tap to log</string>
+    <string name="onb_feature_tap_body">Right from the reminder, even on the lock screen.</string>
+    <string name="onb_feature_private_title">Private by design</string>
+    <string name="onb_feature_private_body">No account, no internet. Your data stays here.</string>
+    <string name="onb_get_started">Get started</string>
+    <string name="onb_takes">Takes about 30 seconds</string>
+
+    <string name="onb_goal_title">Your daily goal</string>
+    <string name="onb_goal_body">%1$s suits most adults. You can change it anytime.</string>
+    <plurals name="onb_goal_glasses">
+        <item quantity="one">%1$d glass of %2$s</item>
+        <item quantity="other">%1$d glasses of %2$s</item>
+    </plurals>
+    <string name="onb_goal_less">Decrease goal by %1$s</string>
+    <string name="onb_goal_more">Increase goal by %1$s</string>
+    <string name="onb_glass_title">Your usual glass</string>
+    <string name="onb_glass_body">This is what one tap logs.</string>
+    <string name="onb_units">Units</string>
+
+    <string name="onb_reminders_title">When should we remind you?</string>
+    <string name="onb_wake">I wake up at</string>
+    <string name="onb_bed">I go to bed at</string>
+    <string name="onb_remind_every">Remind me every</string>
+    <string name="onb_style_title">How should reminders appear?</string>
+    <string name="onb_style_notification">Notification</string>
+    <string name="onb_style_notification_body">A gentle banner with Drank and Later.</string>
+    <string name="onb_style_alarm">Alarm</string>
+    <string name="onb_style_alarm_body">Full screen with sound until you respond.</string>
+    <string name="onb_more_styles">More styles are in Settings.</string>
+    <string name="tag_recommended">Recommended</string>
+    <string name="wake_time_title">Wake-up time</string>
+    <string name="wake_time_body">Reminders start at this time.</string>
+    <string name="bed_time_title" tools:ignore="UnusedResources">Bedtime</string>
+    <string name="bed_time_body" tools:ignore="UnusedResources">The last reminder comes no later than this.</string>
+
+    <string name="onb_permissions_title">Make sure reminders reach you</string>
+    <string name="onb_permissions_body">Three quick steps. You can skip any of them and come back later.</string>
+    <string name="perm_notifications">Notifications</string>
+    <string name="perm_notifications_body">So reminders can appear at all.</string>
+    <string name="perm_exact">On-time reminders</string>
+    <string name="perm_exact_body">Without it, reminders can come several minutes late.</string>
+    <string name="perm_battery">Battery settings</string>
+    <string name="perm_battery_body">Some phones close apps in the background. We\'ll show you what to change.</string>
+    <string name="perm_full_screen">Full-screen alerts</string>
+    <string name="perm_full_screen_body">Needed for the Alarm style you picked.</string>
+    <string name="perm_full_screen_note">Full-screen alerts are only needed for the Alarm style. We\'ll ask if you pick it.</string>
+    <string name="perm_denied_hint">You can turn this on in system settings.</string>
+    <string name="perm_allowed">Allowed</string>
+    <string name="perm_ok">Looks fine</string>
+    <string name="onb_finish">Finish</string>
+    <string name="onb_skip">Skip for now</string>
+</resources>

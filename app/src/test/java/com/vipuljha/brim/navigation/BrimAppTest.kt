@@ -9,7 +9,9 @@ import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isHeading
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.vipuljha.brim.R
 import com.vipuljha.brim.designsystem.theme.BrimTheme
@@ -29,14 +31,14 @@ class BrimAppTest {
     private fun tab(@StringRes label: Int): SemanticsMatcher = hasText(text(label)) and hasClickAction()
 
     private fun launch(onboardingCompleted: Boolean = true) {
-        compose.setContent { BrimTheme { BrimApp(onboardingCompleted) } }
+        compose.setContent { BrimTheme(reducedMotion = true) { BrimApp(PrototypeScreens, onboardingCompleted) } }
     }
 
     @Test
     fun startsOnHome_withAllFourTabs() {
         launch()
 
-        compose.onNode(screen(R.string.nav_home)).assertIsDisplayed()
+        compose.onNodeWithText("Log 250 ml").assertExists()
         TopLevelDestination.entries.forEach { compose.onNode(tab(it.label)).assertIsDisplayed() }
         compose.onNode(tab(R.string.nav_home)).assertIsSelected()
     }
@@ -59,20 +61,42 @@ class BrimAppTest {
 
         compose.runOnUiThread { compose.activity.onBackPressedDispatcher.onBackPressed() }
 
-        compose.onNode(screen(R.string.nav_home)).assertIsDisplayed()
+        compose.onNodeWithText("Log 250 ml").assertExists()
         compose.onNode(tab(R.string.nav_home)).assertIsSelected()
     }
 
     @Test
-    fun onboarding_hidesTabsUntilGetStarted() {
-        launch(onboardingCompleted = false)
+    fun pushedScreensHideTheTabsAndBackReturns() {
+        launch()
+        compose.onNode(tab(R.string.nav_settings)).performClick()
+        compose.onNodeWithText(text(R.string.settings_reliability)).performScrollTo().performClick()
 
-        compose.onNode(screen(R.string.onboarding_title)).assertIsDisplayed()
+        compose.onNode(screen(R.string.rel_title)).assertIsDisplayed()
         compose.onNode(tab(R.string.nav_dashboard)).assertDoesNotExist()
 
-        compose.onNode(hasText(text(R.string.onboarding_get_started)) and hasClickAction()).performClick()
+        compose.runOnUiThread { compose.activity.onBackPressedDispatcher.onBackPressed() }
 
-        compose.onNode(screen(R.string.nav_home)).assertIsDisplayed()
+        compose.onNode(screen(R.string.settings_title)).assertIsDisplayed()
+    }
+
+    @Test
+    fun onboarding_hidesTabsUntilFinished() {
+        launch(onboardingCompleted = false)
+
+        compose.onNode(screen(R.string.onb_welcome_title)).assertIsDisplayed()
+        compose.onNode(tab(R.string.nav_dashboard)).assertDoesNotExist()
+
+        listOf(
+            R.string.onb_get_started,
+            R.string.action_continue,
+            R.string.action_continue,
+            R.string.onb_finish
+        ).forEach {
+            compose.onNodeWithText(text(it)).performClick()
+            compose.waitForIdle()
+        }
+
+        compose.onNodeWithText("Log 250 ml").assertExists()
         compose.onNode(tab(R.string.nav_dashboard)).assertIsDisplayed()
     }
 }

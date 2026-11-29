@@ -1,15 +1,31 @@
 package com.vipuljha.brim.navigation
 
-import androidx.compose.material3.Icon
-import androidx.compose.material3.Text
-import androidx.compose.material3.adaptive.currentWindowAdaptiveInfo
-import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteItem
-import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteScaffold
-import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteScaffoldDefaults
-import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteType
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.ContentTransform
+import androidx.compose.animation.core.VisibilityThreshold
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.scaleOut
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.slideOutHorizontally
+import androidx.compose.animation.slideOutVertically
+import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.navigationBars
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.res.painterResource
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.IntOffset
+import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.navigation3.rememberViewModelStoreNavEntryDecorator
 import androidx.navigation3.runtime.NavBackStack
 import androidx.navigation3.runtime.NavKey
@@ -17,60 +33,169 @@ import androidx.navigation3.runtime.entryProvider
 import androidx.navigation3.runtime.rememberNavBackStack
 import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
 import androidx.navigation3.ui.NavDisplay
-import com.vipuljha.brim.R
+import com.vipuljha.brim.designsystem.components.BrimBackground
+import com.vipuljha.brim.designsystem.components.LocalNavigationPadding
+import com.vipuljha.brim.designsystem.components.NavItem
+import com.vipuljha.brim.designsystem.components.NavRail
+import com.vipuljha.brim.designsystem.components.TabBar
+import com.vipuljha.brim.designsystem.components.TabBarClearance
+import com.vipuljha.brim.designsystem.theme.BrimTheme
+import com.vipuljha.brim.designsystem.theme.LocalBrimMotion
+import com.vipuljha.brim.designsystem.theme.LocalReducedMotion
+
+/** Where each destination's content comes from. The app passes real routes; tests can pass fakes. */
+interface BrimScreens {
+    @Composable fun Onboarding(onFinished: () -> Unit)
+
+    @Composable fun Home(navigator: Navigator)
+
+    @Composable fun Dashboard(navigator: Navigator)
+
+    @Composable fun History(navigator: Navigator)
+
+    @Composable fun Settings(navigator: Navigator)
+
+    @Composable fun Reminders(navigator: Navigator)
+
+    @Composable fun ReminderStyle(navigator: Navigator)
+
+    @Composable fun Reliability(navigator: Navigator)
+
+    @Composable fun Privacy(navigator: Navigator)
+
+    @Composable fun DesignLab(navigator: Navigator)
+}
+
+class Navigator(private val backStack: NavBackStack<NavKey>) {
+    fun open(key: BrimKey) = backStack.push(key)
+
+    fun back() {
+        if (backStack.size > 1) backStack.removeAt(backStack.lastIndex)
+    }
+
+    fun selectTab(destination: TopLevelDestination) = backStack.replaceWith(backStackFor(destination))
+}
 
 @Composable
-fun BrimApp(onboardingCompleted: Boolean = true) {
-    val backStack = rememberNavBackStack(
-        BrimSavedStateConfiguration,
-        *initialBackStack(onboardingCompleted).toTypedArray()
-    )
+fun BrimApp(screens: BrimScreens, onboardingCompleted: Boolean = true) {
+    val backStack =
+        rememberNavBackStack(BrimSavedStateConfiguration, *initialBackStack(onboardingCompleted).toTypedArray())
+    val navigator = Navigator(backStack)
     val currentTab = backStack.currentTopLevel()
-
-    NavigationSuiteScaffold(
-        navigationItems = {
-            TopLevelDestination.entries.forEach { destination ->
-                val selected = destination == currentTab
-                NavigationSuiteItem(
-                    selected = selected,
-                    onClick = { backStack.replaceWith(backStackFor(destination)) },
-                    icon = {
-                        Icon(
-                            painter = painterResource(if (selected) destination.selectedIcon else destination.icon),
-                            contentDescription = null
-                        )
-                    },
-                    label = { Text(stringResource(destination.label)) }
+    val showNav = backStack.showsNavigation()
+    val items = TopLevelDestination.entries.map { NavItem(stringResource(it.label), it.icon) }
+    BrimBackground {
+        BoxWithConstraints {
+            val rail = maxWidth >= 600.dp
+            val navPadding = when {
+                !showNav -> PaddingValues(0.dp)
+                rail -> PaddingValues(start = 112.dp)
+                else -> PaddingValues(bottom = TabBarClearance)
+            }
+            CompositionLocalProvider(LocalNavigationPadding provides navPadding) {
+                BrimNavDisplay(backStack, navigator, screens, onboardingFinished = {
+                    navigator.selectTab(TopLevelDestination.HOME)
+                })
+            }
+            val motion = LocalBrimMotion.current
+            AnimatedVisibility(
+                visible = showNav && !rail,
+                modifier = Modifier.align(Alignment.BottomCenter),
+                enter =
+                    slideInVertically(motion.spatial.spec(IntOffset.VisibilityThreshold)) { it } +
+                        fadeIn(motion.effects.spec()),
+                exit =
+                    slideOutVertically(motion.spatial.spec(IntOffset.VisibilityThreshold)) { it } +
+                        fadeOut(motion.effects.spec())
+            ) {
+                TabBar(
+                    items = items,
+                    selectedIndex = currentTab?.ordinal ?: -1,
+                    onSelect = { navigator.selectTab(TopLevelDestination.entries[it]) },
+                    modifier = Modifier
+                        .windowInsetsPadding(WindowInsets.navigationBars)
+                        .padding(horizontal = 16.dp, vertical = 16.dp)
+                        .widthIn(max = 480.dp)
                 )
             }
-        },
-        navigationSuiteType = if (currentTab == null) {
-            NavigationSuiteType.None
-        } else {
-            NavigationSuiteScaffoldDefaults.navigationSuiteType(currentWindowAdaptiveInfo())
+            AnimatedVisibility(
+                visible = showNav && rail,
+                modifier = Modifier.align(Alignment.CenterStart),
+                enter = fadeIn(motion.effects.spec()),
+                exit = fadeOut(motion.effects.spec())
+            ) {
+                NavRail(
+                    items = items,
+                    selectedIndex = currentTab?.ordinal ?: -1,
+                    onSelect = { navigator.selectTab(TopLevelDestination.entries[it]) },
+                    modifier = Modifier.windowInsetsPadding(WindowInsets.safeDrawing).padding(start = 16.dp)
+                )
+            }
         }
-    ) {
-        BrimNavDisplay(backStack)
     }
 }
 
 @Composable
-private fun BrimNavDisplay(backStack: NavBackStack<NavKey>) {
+private fun BrimNavDisplay(
+    backStack: NavBackStack<NavKey>,
+    navigator: Navigator,
+    screens: BrimScreens,
+    onboardingFinished: () -> Unit
+) {
+    val motion = BrimTheme.motion
+    val reduced = LocalReducedMotion.current
+    val push: () -> ContentTransform = {
+        if (reduced) {
+            fadeIn(motion.effectsFast.spec()) togetherWith fadeOut(motion.effectsFast.spec())
+        } else {
+            (
+                slideInHorizontally(motion.spatial.spec(IntOffset.VisibilityThreshold)) { it / 16 } +
+                    fadeIn(motion.effects.spec())
+                ) togetherWith
+                (
+                    slideOutHorizontally(motion.spatial.spec(IntOffset.VisibilityThreshold)) { -it / 16 } +
+                        fadeOut(motion.effectsFast.spec())
+                    )
+        }
+    }
+    val pop: () -> ContentTransform = {
+        if (reduced) {
+            fadeIn(motion.effectsFast.spec()) togetherWith fadeOut(motion.effectsFast.spec())
+        } else {
+            (
+                slideInHorizontally(motion.spatial.spec(IntOffset.VisibilityThreshold)) { -it / 16 } +
+                    fadeIn(motion.effects.spec())
+                ) togetherWith
+                (
+                    slideOutHorizontally(motion.spatial.spec(IntOffset.VisibilityThreshold)) { it / 16 } +
+                        fadeOut(motion.effectsFast.spec())
+                    )
+        }
+    }
     NavDisplay(
         backStack = backStack,
-        onBack = { backStack.removeLastOrNull() },
+        onBack = { navigator.back() },
         entryDecorators = listOf(
             rememberSaveableStateHolderNavEntryDecorator(),
             rememberViewModelStoreNavEntryDecorator()
         ),
+        transitionSpec = { push() },
+        popTransitionSpec = { pop() },
+        predictivePopTransitionSpec = { _ ->
+            fadeIn(motion.effects.spec()) togetherWith
+                (scaleOut(motion.spatial.spec(), targetScale = 0.92f) + fadeOut(motion.effects.spec()))
+        },
         entryProvider = entryProvider {
-            entry<BrimKey.Onboarding> {
-                OnboardingPlaceholder(onGetStarted = { backStack.replaceWith(backStackFor(TopLevelDestination.HOME)) })
-            }
-            entry<BrimKey.Home> { PlaceholderScreen(R.string.nav_home) }
-            entry<BrimKey.Dashboard> { PlaceholderScreen(R.string.nav_dashboard) }
-            entry<BrimKey.History> { PlaceholderScreen(R.string.nav_history) }
-            entry<BrimKey.Settings> { PlaceholderScreen(R.string.nav_settings) }
+            entry<BrimKey.Onboarding> { screens.Onboarding(onboardingFinished) }
+            entry<BrimKey.Home> { screens.Home(navigator) }
+            entry<BrimKey.Dashboard> { screens.Dashboard(navigator) }
+            entry<BrimKey.History> { screens.History(navigator) }
+            entry<BrimKey.Settings> { screens.Settings(navigator) }
+            entry<BrimKey.Reminders> { screens.Reminders(navigator) }
+            entry<BrimKey.ReminderStyle> { screens.ReminderStyle(navigator) }
+            entry<BrimKey.Reliability> { screens.Reliability(navigator) }
+            entry<BrimKey.Privacy> { screens.Privacy(navigator) }
+            entry<BrimKey.DesignLab> { screens.DesignLab(navigator) }
         }
     )
 }

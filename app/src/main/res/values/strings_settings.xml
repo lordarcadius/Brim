@@ -1,0 +1,138 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <string name="settings_title">Settings</string>
+    <string name="settings_section_reminders">Reminders</string>
+    <string name="settings_reminders">Reminders</string>
+    <string name="settings_reminders_on">On · %1$s, %2$s–%3$s</string>
+    <string name="settings_reminders_off">Off</string>
+    <string name="settings_reliability">Reliability</string>
+    <string name="settings_reliability_body">Check that reminders arrive on time</string>
+    <string name="settings_all_set">All set</string>
+    <plurals name="settings_issues">
+        <item quantity="one">%d issue</item>
+        <item quantity="other">%d issues</item>
+    </plurals>
+    <string name="settings_section_goal">Goal and drinks</string>
+    <string name="settings_goal">Daily goal</string>
+    <string name="settings_glass">Usual glass</string>
+    <string name="settings_glass_body">What one tap logs</string>
+    <string name="settings_quick">Quick amounts</string>
+    <string name="settings_quick_body">Buttons under \"Log\" on Home</string>
+    <string name="settings_units">Units</string>
+    <string name="settings_section_appearance">Appearance</string>
+    <string name="settings_theme">Theme</string>
+    <string name="settings_theme_auto">Automatic</string>
+    <string name="settings_theme_light">Light</string>
+    <string name="settings_theme_dark">Dark</string>
+    <string name="settings_wallpaper">Match my wallpaper colours</string>
+    <string name="settings_wallpaper_body">Use your phone\'s colours instead of ocean blue</string>
+    <string name="settings_section_data">Your data</string>
+    <string name="settings_backup">Save a backup</string>
+    <string name="settings_backup_body">Export everything to a file</string>
+    <string name="settings_restore">Restore from a backup</string>
+    <string name="settings_restore_body">Replaces what\'s on this phone</string>
+    <string name="settings_erase">Erase all data</string>
+    <string name="settings_backup_saved">Backup saved</string>
+    <string name="settings_backup_failed">Couldn\'t save the backup. Try another folder.</string>
+    <string name="settings_restore_invalid" tools:ignore="UnusedResources">This file isn\'t a Brim backup.</string>
+    <string name="settings_erase_title" tools:ignore="UnusedResources">Erase everything?</string>
+    <string name="settings_erase_body" tools:ignore="UnusedResources">All drinks, reminders and settings on this phone will be deleted. This can\'t be undone.</string>
+    <string name="settings_erase_confirm" tools:ignore="UnusedResources">Erase</string>
+    <string name="settings_section_about">About</string>
+    <string name="settings_privacy">Privacy</string>
+    <string name="settings_privacy_body">Your data never leaves this phone</string>
+    <string name="settings_licenses">Open-source licenses</string>
+    <string name="settings_version">Version</string>
+    <string name="settings_design_lab">Design Lab</string>
+    <string name="settings_design_lab_body">Play and tune every animation (debug only)</string>
+
+    <string name="rem_title">Reminders</string>
+    <string name="rem_on">Reminders are on</string>
+    <string name="rem_off">Reminders are off</string>
+    <string name="rem_paused">Paused %1$s</string>
+    <string name="rem_next">Next at %1$s · in %2$s</string>
+    <string name="rem_pause">Pause</string>
+    <string name="rem_schedule">Schedule</string>
+    <string name="rem_every">Remind me every</string>
+    <string name="rem_active_hours">Active hours</string>
+    <string name="rem_from">From</string>
+    <string name="rem_to">To</string>
+    <string name="rem_days">Days</string>
+    <string name="rem_restart">Restart after I drink</string>
+    <string name="rem_restart_body">When you log a drink, the next reminder moves to %1$s later.</string>
+    <string name="rem_appear">How reminders appear</string>
+    <string name="rem_style">Style</string>
+    <string name="rem_snooze">\"Later\" snoozes for</string>
+    <string name="rem_snooze_body">You can still pick another length on the full-screen reminder.</string>
+    <string name="rem_nag">Remind again if I miss one</string>
+    <plurals name="rem_nag_body">
+        <item quantity="one">Up to %1$d more time, %2$d min apart, only during active hours.</item>
+        <item quantity="other">Up to %1$d more times, %2$d min apart, only during active hours.</item>
+    </plurals>
+    <string name="rem_sound_vibration">Sound and vibration</string>
+    <string name="rem_alarm_sound">Alarm sound</string>
+    <string name="rem_alarm_sound_body">Used by the Alarm style · %1$s</string>
+    <string name="rem_sound_default">Default</string>
+    <string name="rem_vibrate">Vibrate</string>
+    <string name="rem_reliable">Reminders are set up to arrive on time</string>
+    <string name="rem_unreliable">Reminders may come late</string>
+    <string name="rem_details">Details</string>
+    <string name="duration_full_hour">a full hour</string>
+
+    <string name="style_title">Reminder style</string>
+    <string name="style_body">Choose how strongly Brim gets your attention. Every style lets you log a glass right from the reminder.</string>
+    <string name="style_notification">Notification</string>
+    <string name="style_notification_body">A banner with Drank and Later. Swipe it away to skip.</string>
+    <string name="style_sticky">Stays until you answer</string>
+    <string name="style_sticky_body">Stays in your notifications until you tap Drank or Later.</string>
+    <string name="style_nudge">Stays and nudges</string>
+    <string name="style_nudge_body">Stays, and pops up again every 15 minutes until you answer.</string>
+    <string name="style_full_screen">Full screen</string>
+    <string name="style_full_screen_body">Opens over the lock screen, like an incoming call.</string>
+    <string name="style_alarm">Alarm</string>
+    <string name="style_alarm_body">Full screen with sound and vibration until you respond. Stops by itself after 2 minutes.</string>
+    <string name="style_needs_permission">Needs one permission</string>
+    <string name="style_denied">Without permission this works like \"Stays and nudges\". Tap to allow.</string>
+    <string name="style_footer">Reminders only appear during your active hours, whichever style you pick.</string>
+
+    <string name="pause_title">Pause reminders</string>
+    <string name="pause_body">You can resume anytime from Home.</string>
+    <string name="pause_hour">For 1 hour</string>
+    <string name="pause_back_at">Back at %1$s</string>
+    <string name="pause_tomorrow">Until tomorrow</string>
+    <string name="pause_back_on">Back at %1$s on %2$s</string>
+    <string name="pause_indefinite">Until I turn them back on</string>
+    <string name="pause_indefinite_body">No reminders until you resume</string>
+    <string name="pause_change_schedule">Change schedule instead</string>
+
+    <string name="rel_title">Reliability</string>
+    <plurals name="rel_things">
+        <item quantity="one">One thing to check</item>
+        <item quantity="other">%d things to check</item>
+    </plurals>
+    <string name="rel_problem_body">Your phone may delay reminders to save battery. Fixing it takes one tap.</string>
+    <string name="rel_all_set">All set</string>
+    <string name="rel_all_set_body">Reminders are set up to arrive on time.</string>
+    <string name="rel_battery">Battery</string>
+    <string name="rel_battery_restricted">Set to \"Restricted\". Reminders can be late.</string>
+    <string name="rel_battery_ok">Not limiting Brim</string>
+    <string name="rel_notifications">Notifications</string>
+    <string name="rel_notifications_on">Reminders can appear</string>
+    <string name="rel_notifications_off">Reminders can\'t appear</string>
+    <string name="rel_exact">On-time reminders</string>
+    <string name="rel_exact_on">Reminders ring at the exact minute</string>
+    <string name="rel_exact_off">Reminders can be several minutes late</string>
+    <string name="rel_channels">Reminder sounds and banners</string>
+    <string name="rel_channels_on">All reminder types are turned on</string>
+    <string name="rel_channels_off">Some reminder types are turned off</string>
+    <string name="rel_full_screen">Full-screen alerts</string>
+    <string name="rel_full_screen_body">Only needed for Full screen and Alarm styles</string>
+    <string name="rel_on">On</string>
+    <string name="rel_not_needed">Not needed</string>
+    <string name="rel_tips_title">Tips for %1$s phones</string>
+    <string name="rel_tips_samsung">Samsung puts unused apps to sleep. To keep Brim awake: open Settings, then Battery, then Background usage limits. Remove Brim from \"Sleeping apps\" and \"Deep sleeping apps\", and add it to \"Never sleeping apps\".</string>
+    <string name="rel_open_battery">Open battery settings</string>
+
+    <string name="privacy_title">Privacy</string>
+    <string name="privacy_body">Brim works entirely on this phone. It has no account, no ads and no analytics, and it can\'t connect to the internet. Your drinks, reminders and settings are stored only on this device. Backups are files you save yourself, wherever you choose. Erasing your data in Settings deletes everything.</string>
+</resources>

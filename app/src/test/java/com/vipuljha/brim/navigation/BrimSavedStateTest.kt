@@ -12,7 +12,18 @@ class BrimSavedStateTest {
 
     @Test
     fun everyKeySurvivesSaveAndRestore() {
-        val keys = listOf(BrimKey.Onboarding, BrimKey.Home, BrimKey.Dashboard, BrimKey.History, BrimKey.Settings)
+        val keys = listOf(
+            BrimKey.Onboarding,
+            BrimKey.Home,
+            BrimKey.Dashboard,
+            BrimKey.History,
+            BrimKey.Settings,
+            BrimKey.Reminders,
+            BrimKey.ReminderStyle,
+            BrimKey.Reliability,
+            BrimKey.Privacy,
+            BrimKey.DesignLab
+        )
 
         keys.forEach { key ->
             val restored = json.decodeFromString(navKey, json.encodeToString(navKey, key))

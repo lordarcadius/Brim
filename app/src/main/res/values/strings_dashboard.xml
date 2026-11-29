@@ -1,0 +1,78 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="dash_title">Dashboard</string>
+    <string name="dash_week">Week</string>
+    <string name="dash_month">Month</string>
+    <string name="dash_all">All time</string>
+    <string name="dash_this_week">This week · %1$s</string>
+    <string name="dash_previous_week">Previous week</string>
+    <string name="dash_next_week">Next week</string>
+    <string name="dash_previous_month">Previous month</string>
+    <string name="dash_next_month">Next month</string>
+    <string name="dash_daily_average">Daily average</string>
+    <string name="dash_avg_after">shows after 3 days</string>
+    <plurals name="dash_goal_hit">
+        <item quantity="one">Goal hit %1$d of %2$d day</item>
+        <item quantity="other">Goal hit %1$d of %2$d days</item>
+    </plurals>
+    <string name="dash_goal_short">Goal %1$s</string>
+    <string name="dash_bar_value">%1$s · %2$s</string>
+    <string name="dash_bar_description">%1$s, %2$s</string>
+    <string name="dash_bar_description_met">%1$s, %2$s, goal met</string>
+    <string name="dash_bar_no_data">%1$s, no data</string>
+    <string name="dash_current_streak">Current streak</string>
+    <string name="dash_best_streak">Best streak</string>
+    <string name="dash_response">Time to respond</string>
+    <string name="dash_response_value">%1$d min</string>
+    <string name="dash_response_sub">average</string>
+    <string name="dash_snoozes">Snoozes per reminder</string>
+    <string name="dash_reminders">Reminders</string>
+    <plurals name="dash_reminders_this_week">
+        <item quantity="one">%d this week</item>
+        <item quantity="other">%d this week</item>
+    </plurals>
+    <string name="dash_no_reminders">No reminders this week.</string>
+    <string name="dash_drank">Drank</string>
+    <string name="dash_snoozed">Snoozed</string>
+    <string name="dash_missed">Missed</string>
+    <string name="dash_when">When you drink</string>
+    <string name="dash_when_peaks">Most often around %1$s and %2$s</string>
+    <string name="dash_when_description">Drinks by hour of day, busiest around %1$s and %2$s</string>
+    <string name="dash_first_days">Your stats fill in as you use Brim. Averages and streaks appear after 3 days.</string>
+    <string name="dash_today">Today</string>
+    <string name="dash_yesterday">Yesterday</string>
+    <string name="dash_of_goal">of %1$s</string>
+    <string name="dash_percent_of_goal">%1$d%% of goal</string>
+    <string name="dash_reminders_so_far">Drank %1$d · Snoozed %2$d</string>
+    <string name="dash_streak_starts">starts at your first goal</string>
+    <string name="dash_dash">—</string>
+
+    <string name="dash_month_total">This month</string>
+    <string name="dash_best_day">Best day</string>
+    <string name="dash_answered">Reminders answered</string>
+    <string name="dash_answered_sub">drank or snoozed</string>
+    <string name="dash_less">Less</string>
+    <string name="dash_more">More</string>
+    <string name="dash_goal_met">Goal met</string>
+    <string name="dash_cell_met">%1$s, %2$s, goal met</string>
+    <string name="dash_cell">%1$s, %2$s</string>
+    <string name="dash_cell_upcoming">%1$s, upcoming</string>
+
+    <string name="dash_since">Since %1$s</string>
+    <plurals name="dash_in_days">
+        <item quantity="one">in %d day</item>
+        <item quantity="other">in %d days</item>
+    </plurals>
+    <string name="dash_avg_by_month">Average per day, by month</string>
+    <string name="dash_days_tracked">Days tracked</string>
+    <string name="dash_goal_hit_label">Goal hit</string>
+    <plurals name="dash_days_of">
+        <item quantity="one">%1$d of %2$d day</item>
+        <item quantity="other">%1$d of %2$d days</item>
+    </plurals>
+    <string name="dash_since_short">since %1$s</string>
+    <string name="dash_daily_goal">Daily goal</string>
+    <string name="dash_goal_since">since %1$s</string>
+    <string name="dash_goal_range">%1$s – %2$s</string>
+    <string name="dash_goal_note">Each day counts against the goal it had at the time.</string>
+</resources>

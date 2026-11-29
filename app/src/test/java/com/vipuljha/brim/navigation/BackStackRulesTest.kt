@@ -77,4 +77,33 @@ class BackStackRulesTest {
 
         assertThat(stack).containsExactly(BrimKey.Home)
     }
+
+    @Test
+    fun navigationShowsOnTabsOnly() {
+        assertThat(listOf(BrimKey.Home).showsNavigation()).isTrue()
+        assertThat(listOf(BrimKey.Home, BrimKey.Settings).showsNavigation()).isTrue()
+        assertThat(listOf(BrimKey.Home, BrimKey.Settings, BrimKey.Reminders).showsNavigation()).isFalse()
+        assertThat(listOf(BrimKey.Onboarding).showsNavigation()).isFalse()
+    }
+
+    @Test
+    fun pushingAScreenStacksItOnTop() {
+        val stack = mutableListOf<NavKey>(BrimKey.Home, BrimKey.Settings)
+
+        stack.push(BrimKey.Reminders)
+        stack.push(BrimKey.ReminderStyle)
+
+        assertThat(
+            stack
+        ).containsExactly(BrimKey.Home, BrimKey.Settings, BrimKey.Reminders, BrimKey.ReminderStyle).inOrder()
+    }
+
+    @Test
+    fun pushingTheScreenAlreadyOnTopDoesNothing() {
+        val stack = mutableListOf<NavKey>(BrimKey.Home, BrimKey.Settings, BrimKey.Reliability)
+
+        stack.push(BrimKey.Reliability)
+
+        assertThat(stack).hasSize(3)
+    }
 }

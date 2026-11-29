@@ -19,4 +19,20 @@ sealed interface BrimKey : NavKey {
 
     @Serializable
     data object Settings : BrimKey
+
+    @Serializable
+    data object Reminders : BrimKey
+
+    @Serializable
+    data object ReminderStyle : BrimKey
+
+    @Serializable
+    data object Reliability : BrimKey
+
+    @Serializable
+    data object Privacy : BrimKey
+
+    /** Debug builds only; release builds never push it. */
+    @Serializable
+    data object DesignLab : BrimKey
 }

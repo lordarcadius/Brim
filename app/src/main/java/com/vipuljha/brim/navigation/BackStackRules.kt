@@ -20,3 +20,10 @@ fun MutableList<NavKey>.replaceWith(keys: List<NavKey>) {
     while (size > shared) removeAt(lastIndex)
     addAll(keys.drop(shared))
 }
+
+/** The tab bar or rail shows on Home and the other tabs, not on pushed screens or onboarding. */
+fun List<NavKey>.showsNavigation(): Boolean = currentTopLevel() != null && size <= 2
+
+fun MutableList<NavKey>.push(key: NavKey) {
+    if (lastOrNull() != key) add(key)
+}
