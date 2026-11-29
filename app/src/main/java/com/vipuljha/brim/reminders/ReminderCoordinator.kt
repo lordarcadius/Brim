@@ -196,14 +196,15 @@ class ReminderCoordinator @Inject constructor(
         notifications.cancel()
     }
 
-    /** Heads-up steps to full screen, then alarm; sticky styles step to full screen. Steps without permission are skipped. */
+/**
+     * Notifications step up to full screen, and only with the permission (PLAN D-42). Escalation never
+     * turns a reminder into the ringing Alarm style: that one is only ever chosen on purpose.
+     */
     private fun escalate(style: AlertStyle): AlertStyle {
         if (!device.status.value.fullScreenAllowed) return style
         return when (style) {
-            AlertStyle.HEADS_UP -> AlertStyle.FULL_SCREEN
-            AlertStyle.FULL_SCREEN -> AlertStyle.ALARM
-            AlertStyle.STICKY, AlertStyle.STICKY_HEADS_UP -> AlertStyle.FULL_SCREEN
-            AlertStyle.ALARM -> AlertStyle.ALARM
+            AlertStyle.HEADS_UP, AlertStyle.STICKY, AlertStyle.STICKY_HEADS_UP -> AlertStyle.FULL_SCREEN
+            AlertStyle.FULL_SCREEN, AlertStyle.ALARM -> style
         }
     }
 

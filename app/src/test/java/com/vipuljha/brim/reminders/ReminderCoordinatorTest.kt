@@ -125,6 +125,27 @@ class ReminderCoordinatorTest {
     }
 
     @Test
+    fun nagEscalationStopsAtFullScreen_soNothingRingsWithoutATimeout() = runTest {
+        graph.device.current.value = graph.device.current.value.copy(fullScreenAllowed = true)
+        val current = graph.settings.current.value
+        graph.settings.current.value = current.copy(
+            alerts = current.alerts.copy(
+                style = AlertStyle.FULL_SCREEN,
+                nag = current.alerts.nag.copy(enabled = true, escalate = true)
+            )
+        )
+        coordinator.fireNow()
+        graph.clock.advanceBy(current.alerts.nag.interval)
+
+        coordinator.onAlarm()
+
+        assertThat(graph.events.events.value.single().nagRound).isEqualTo(1)
+        val posted = notifications.allNotifications.single()
+        assertThat(posted.channelId).isEqualTo(ReminderChannels.FULL_SCREEN)
+        assertThat(posted.flags and Notification.FLAG_INSISTENT).isEqualTo(0)
+    }
+
+    @Test
     fun noAlarmBeforeOnboardingIsDone() = runTest {
         graph.settings.current.value = UserSettings(onboardingCompleted = false)
 
