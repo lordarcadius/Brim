@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -19,6 +20,7 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.sizeIn
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.toggleable
@@ -40,6 +42,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
+import com.vipuljha.brim.designsystem.rememberHaptics
 import com.vipuljha.brim.designsystem.theme.BrimElevation
 import com.vipuljha.brim.designsystem.theme.BrimShapes
 import com.vipuljha.brim.designsystem.theme.BrimTheme
@@ -103,6 +106,7 @@ fun SelectChip(
 ) {
     val colors = BrimTheme.colors
     val motion = BrimTheme.motion
+    val haptics = rememberHaptics()
     val fill by animateColorAsState(
         when {
             !selected && style == ChipStyle.Solid -> colors.surface
@@ -137,7 +141,10 @@ fun SelectChip(
                 interactionSource = interaction,
                 indication = null,
                 role = Role.RadioButton,
-                onClick = onClick
+                onClick = {
+                    if (!selected) haptics.tick()
+                    onClick()
+                }
             )
             .padding(horizontal = 10.dp),
         contentAlignment = Alignment.Center
@@ -163,6 +170,7 @@ fun <T> SegmentedControl(
     segmentHeight: Dp = 40.dp
 ) {
     val colors = BrimTheme.colors
+    val haptics = rememberHaptics()
     val selectedIndex = options.indexOfFirst { it.value == selected }.coerceAtLeast(0)
     val animatedIndex by animateFloatAsState(
         selectedIndex.toFloat(),
@@ -195,7 +203,10 @@ fun <T> SegmentedControl(
                         .weight(1f)
                         .heightIn(min = segmentHeight)
                         .clip(BrimShapes.full)
-                        .selectable(selected = isSelected, role = Role.Tab, onClick = { onSelect(option.value) }),
+                        .selectable(selected = isSelected, role = Role.Tab, onClick = {
+                            if (!isSelected) haptics.tick()
+                            onSelect(option.value)
+                        }),
                     contentAlignment = Alignment.Center
                 ) {
                     BrimText(
@@ -252,6 +263,7 @@ fun SwitchRow(
     subtitle: String? = null,
     enabled: Boolean = true
 ) {
+    val haptics = rememberHaptics()
     val interaction = remember { MutableInteractionSource() }
     Row(
         modifier
@@ -263,7 +275,10 @@ fun SwitchRow(
                 indication = null,
                 enabled = enabled,
                 role = Role.Switch,
-                onValueChange = onCheckedChange
+                onValueChange = {
+                    haptics.toggle(it)
+                    onCheckedChange(it)
+                }
             )
             .padding(vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
@@ -286,7 +301,8 @@ fun DayToggles(
     locale: Locale = Locale.getDefault()
 ) {
     val colors = BrimTheme.colors
-    Row(modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+    val haptics = rememberHaptics()
+    Row(modifier.fillMaxWidth()) {
         DayOfWeek.entries.forEach { day ->
             val on = day in selected
             val fill by animateColorAsState(
@@ -295,29 +311,43 @@ fun DayToggles(
                 label = "day"
             )
             val interaction = remember { MutableInteractionSource() }
+            // The whole slot takes touches; the circle shrinks below 44 dp only on the narrowest phones.
             Box(
                 Modifier
-                    .size(44.dp)
-                    .pressFeedback(interaction, BrimShapes.full, 0.92f)
-                    .clip(BrimShapes.full)
-                    .background(fill)
-                    .then(if (on) Modifier else Modifier.border(1.dp, colors.edge, BrimShapes.full))
+                    .weight(1f)
+                    .height(48.dp)
                     .toggleable(
                         value = on,
                         interactionSource = interaction,
                         indication = null,
                         role = Role.Checkbox,
-                        onValueChange = { onToggle(day) }
+                        onValueChange = {
+                            haptics.tick()
+                            onToggle(day)
+                        }
                     )
                     .semantics { contentDescription = day.getDisplayName(JavaTextStyle.FULL, locale) },
                 contentAlignment = Alignment.Center
             ) {
-                BrimText(
-                    day.getDisplayName(JavaTextStyle.NARROW, locale),
-                    BrimTheme.type.label.copy(fontWeight = FontWeight(650)),
-                    color = if (on) colors.onAccent else colors.ink,
-                    modifier = Modifier.clearAndSetSemantics {}
-                )
+                Box(
+                    Modifier
+                        .padding(horizontal = 2.dp)
+                        .sizeIn(maxWidth = 44.dp, maxHeight = 44.dp)
+                        .fillMaxWidth()
+                        .aspectRatio(1f)
+                        .pressFeedback(interaction, BrimShapes.full, 0.92f)
+                        .clip(BrimShapes.full)
+                        .background(fill)
+                        .then(if (on) Modifier else Modifier.border(1.dp, colors.edge, BrimShapes.full)),
+                    contentAlignment = Alignment.Center
+                ) {
+                    BrimText(
+                        day.getDisplayName(JavaTextStyle.NARROW, locale),
+                        BrimTheme.type.label.copy(fontWeight = FontWeight(650)),
+                        color = if (on) colors.onAccent else colors.ink,
+                        modifier = Modifier.clearAndSetSemantics {}
+                    )
+                }
             }
         }
     }

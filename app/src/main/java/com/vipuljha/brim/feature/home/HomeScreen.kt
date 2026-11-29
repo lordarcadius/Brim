@@ -1,6 +1,10 @@
 package com.vipuljha.brim.feature.home
 
+import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.EnterTransition
+import androidx.compose.animation.ExitTransition
+import androidx.compose.animation.SizeTransform
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.expandVertically
@@ -10,6 +14,7 @@ import androidx.compose.animation.scaleIn
 import androidx.compose.animation.shrinkVertically
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -28,7 +33,11 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -63,6 +72,7 @@ import com.vipuljha.brim.designsystem.components.pressable
 import com.vipuljha.brim.designsystem.icons.BrimIcons
 import com.vipuljha.brim.designsystem.theme.BrimShapes
 import com.vipuljha.brim.designsystem.theme.BrimTheme
+import com.vipuljha.brim.designsystem.water.DropletBurst
 import com.vipuljha.brim.designsystem.water.WATER_TEXT_ZONE_DP
 import com.vipuljha.brim.designsystem.water.WaterCard
 import com.vipuljha.brim.designsystem.water.surfaceY
@@ -75,6 +85,7 @@ import com.vipuljha.brim.ui.format.Greeting
 import com.vipuljha.brim.ui.timeText
 import com.vipuljha.brim.ui.unitLabel
 import com.vipuljha.brim.ui.volumeText
+import kotlinx.coroutines.delay
 
 @Composable
 fun HomeScreen(state: HomeUiState, onIntent: (HomeIntent) -> Unit, modifier: Modifier = Modifier) {
@@ -244,11 +255,7 @@ private fun HeroCard(state: HomeUiState, modifier: Modifier) {
                     )
                 }
             }
-            if (state.goalReached) {
-                Badge(stringResource(R.string.home_badge_done), tone = BadgeTone.Good, icon = BrimIcons.Check)
-            } else {
-                Badge("${state.percent.coerceAtMost(100)}%")
-            }
+            GoalBadge(state)
         }
         SplashChip(state)
         val bottomInk by animateColorAsState(
@@ -289,6 +296,30 @@ private fun HeroCard(state: HomeUiState, modifier: Modifier) {
     }
 }
 
+/** "62%" turns into "Done" with a crossfade and a burst of droplets (DESIGN.md H6). */
+@Composable
+private fun GoalBadge(state: HomeUiState) {
+    val motion = BrimTheme.motion
+    Box(contentAlignment = Alignment.Center) {
+        AnimatedContent(
+            targetState = state.goalReached,
+            transitionSpec = {
+                fadeIn(motion.effects.spec()) togetherWith fadeOut(motion.effects.spec()) using
+                    SizeTransform(clip = false) { _, _ -> motion.spatial.spec() }
+            },
+            contentAlignment = Alignment.TopEnd,
+            label = "goalBadge"
+        ) { reached ->
+            if (reached) {
+                Badge(stringResource(R.string.home_badge_done), tone = BadgeTone.Good, icon = BrimIcons.Check)
+            } else {
+                Badge("${state.percent.coerceAtMost(100)}%")
+            }
+        }
+        DropletBurst(state.celebrateKey)
+    }
+}
+
 @Composable
 private fun BoxScope.SplashChip(state: HomeUiState) {
     val colors = BrimTheme.colors
@@ -325,10 +356,33 @@ private fun BoxScope.SplashChip(state: HomeUiState) {
 
 @Composable
 private fun StatsOrGoal(state: HomeUiState, onIntent: (HomeIntent) -> Unit, stacked: Boolean = false) {
-    if (state.goalReached) {
-        GoalCard(state, onIntent)
-        return
+    val motion = BrimTheme.motion
+    val reduced = BrimTheme.reducedMotion
+    // When the goal is reached, the tiles give way to the goal card a beat after the water fills (H6).
+    var showGoal by remember { mutableStateOf(state.goalReached) }
+    LaunchedEffect(state.goalReached, state.celebrateKey) {
+        if (state.goalReached && !showGoal && state.celebrateKey != 0 && !reduced) delay(GOAL_CARD_DELAY_MILLIS)
+        showGoal = state.goalReached
     }
+    val rise = with(LocalDensity.current) { 12.dp.roundToPx() }
+    AnimatedContent(
+        targetState = showGoal,
+        transitionSpec = {
+            if (reduced) {
+                EnterTransition.None togetherWith ExitTransition.None
+            } else {
+                (fadeIn(motion.effects.spec()) + slideInVertically(motion.spatial.spec()) { rise }) togetherWith
+                    fadeOut(motion.effects.spec()) using SizeTransform(clip = false) { _, _ -> motion.spatial.spec() }
+            }
+        },
+        label = "statsOrGoal"
+    ) { goal ->
+        if (goal) GoalCard(state, onIntent) else StatTiles(state, onIntent, stacked)
+    }
+}
+
+@Composable
+private fun StatTiles(state: HomeUiState, onIntent: (HomeIntent) -> Unit, stacked: Boolean) {
     val bigText = LocalDensity.current.fontScale >= 1.5f
     if (stacked || bigText) {
         Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -530,3 +584,5 @@ private fun UndoArea(state: HomeUiState, onIntent: (HomeIntent) -> Unit, modifie
         )
     }
 }
+
+private const val GOAL_CARD_DELAY_MILLIS = 450L

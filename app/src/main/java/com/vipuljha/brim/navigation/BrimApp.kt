@@ -11,24 +11,29 @@ import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.animation.slideOutVertically
 import androidx.compose.animation.togetherWith
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.WindowInsets
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.windowInsetsPadding
-import androidx.compose.foundation.layout.windowInsetsTopHeight
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.graphics.BlendMode
 import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.CompositingStrategy
+import androidx.compose.ui.graphics.drawscope.clipRect
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
@@ -45,7 +50,9 @@ import com.vipuljha.brim.designsystem.components.NavItem
 import com.vipuljha.brim.designsystem.components.NavRail
 import com.vipuljha.brim.designsystem.components.TabBar
 import com.vipuljha.brim.designsystem.components.TabBarClearance
+import com.vipuljha.brim.designsystem.components.brimBackground
 import com.vipuljha.brim.designsystem.theme.BrimTheme
+import com.vipuljha.brim.designsystem.theme.LocalBrimColors
 import com.vipuljha.brim.designsystem.theme.LocalBrimMotion
 import com.vipuljha.brim.designsystem.theme.LocalReducedMotion
 
@@ -103,6 +110,7 @@ fun BrimApp(screens: BrimScreens, onboardingCompleted: Boolean = true) {
                     navigator.selectTab(TopLevelDestination.HOME)
                 })
             }
+            StatusBarFade()
             val motion = LocalBrimMotion.current
             AnimatedVisibility(
                 visible = showNav && !rail,
@@ -203,5 +211,35 @@ private fun BrimNavDisplay(
             entry<BrimKey.Privacy> { screens.Privacy(navigator) }
             entry<BrimKey.DesignLab> { screens.DesignLab(navigator) }
         }
+    )
+}
+
+/**
+ * Content scrolls under the status bar. Redrawing the app background over that strip, with a
+ * soft lower edge, keeps the clock readable and leaves no visible band over the glow.
+ */
+@Composable
+private fun BoxScope.StatusBarFade() {
+    val colors = LocalBrimColors.current
+    val density = LocalDensity.current
+    val bar = WindowInsets.statusBars.getTop(density).toFloat()
+    val edge = with(density) { 16.dp.toPx() }
+    Box(
+        Modifier
+            .matchParentSize()
+            .graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen }
+            .drawWithContent {
+                clipRect(bottom = bar + edge) { this@drawWithContent.drawContent() }
+                drawRect(
+                    Brush.verticalGradient(
+                        0f to Color.Black,
+                        bar / (bar + edge) to Color.Black,
+                        1f to Color.Transparent,
+                        endY = bar + edge
+                    ),
+                    blendMode = BlendMode.DstIn
+                )
+            }
+            .brimBackground(colors.backgroundTop, colors.backgroundBottom, colors.backgroundGlow)
     )
 }

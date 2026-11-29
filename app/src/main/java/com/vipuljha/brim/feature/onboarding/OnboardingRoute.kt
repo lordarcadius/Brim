@@ -19,6 +19,7 @@ import com.vipuljha.brim.ui.SystemSettings
 import com.vipuljha.brim.ui.TimePickerContent
 import com.vipuljha.brim.ui.mvi.CollectEffects
 import com.vipuljha.brim.ui.mvi.OnResume
+import com.vipuljha.brim.ui.rememberPermissionReturn
 import java.time.LocalTime
 
 @Composable
@@ -29,9 +30,11 @@ fun OnboardingRoute(onFinished: () -> Unit, viewModel: OnboardingViewModel = hil
     val notificationPermission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) {
         viewModel.refreshDevice()
     }
+    val permissionReturn = rememberPermissionReturn(state.permissions.grantedCount)
 
     OnResume { viewModel.refreshDevice() }
     CollectEffects(viewModel.effects) { effect ->
+        if (effect !is OnboardingEffect.PickTime && effect != OnboardingEffect.Finished) permissionReturn()
         when (effect) {
             OnboardingEffect.RequestNotifications ->
                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&

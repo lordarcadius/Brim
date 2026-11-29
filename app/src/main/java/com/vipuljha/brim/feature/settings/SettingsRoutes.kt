@@ -37,6 +37,7 @@ import com.vipuljha.brim.designsystem.components.ChipOption
 import com.vipuljha.brim.designsystem.components.PrimaryButton
 import com.vipuljha.brim.designsystem.components.SelectChip
 import com.vipuljha.brim.designsystem.components.Stepper
+import com.vipuljha.brim.designsystem.rememberHaptics
 import com.vipuljha.brim.designsystem.theme.BrimTheme
 import com.vipuljha.brim.ui.LocalDesignLab
 import com.vipuljha.brim.ui.SystemSettings
@@ -44,6 +45,7 @@ import com.vipuljha.brim.ui.TimePickerContent
 import com.vipuljha.brim.ui.amountText
 import com.vipuljha.brim.ui.mvi.CollectEffects
 import com.vipuljha.brim.ui.mvi.OnResume
+import com.vipuljha.brim.ui.rememberPermissionReturn
 import com.vipuljha.brim.ui.unitLabel
 import com.vipuljha.brim.ui.volumeText
 import java.time.LocalTime
@@ -65,6 +67,7 @@ fun SettingsRoute(
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     var sheet by rememberSaveable { mutableStateOf<SettingsSheet?>(null) }
+    val haptics = rememberHaptics()
     val backupFile =
         rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/json")) { uri ->
             if (uri != null) {
@@ -86,9 +89,11 @@ fun SettingsRoute(
                         }.getOrNull()
                     }
                 if (json == null) {
+                    haptics.reject()
                     Toast.makeText(context, R.string.settings_restore_invalid, Toast.LENGTH_LONG).show()
                 } else {
                     viewModel.restore(json) { ok ->
+                        if (ok) haptics.confirm() else haptics.reject()
                         Toast.makeText(
                             context,
                             if (ok) R.string.settings_restored else R.string.settings_restore_invalid,
@@ -224,6 +229,7 @@ fun SettingsRoute(
         }, stringResource(R.string.settings_erase_title), close) { dismiss ->
             BrimText(stringResource(R.string.settings_erase_body), BrimTheme.type.body, color = BrimTheme.colors.ink2)
             PrimaryButton(stringResource(R.string.settings_erase_confirm), {
+                haptics.confirm()
                 viewModel.eraseAll()
                 dismiss()
             }, Modifier.fillMaxWidth())
@@ -373,16 +379,20 @@ fun ReminderStyleRoute(onBack: () -> Unit, viewModel: ReminderStyleViewModel = h
 fun ReliabilityRoute(onBack: () -> Unit, viewModel: ReliabilityViewModel = hiltViewModel()) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val context = LocalContext.current
+    val permissionReturn = rememberPermissionReturn(-(state?.problems?.size ?: 0))
     OnResume { viewModel.refreshDevice() }
     CollectEffects(viewModel.effects) { effect ->
         when (effect) {
             ReliabilityEffect.Back -> onBack()
 
-            is ReliabilityEffect.Open -> when (effect.item) {
-                ReliabilityItem.Battery -> SystemSettings.battery(context)
-                ReliabilityItem.Notifications, ReliabilityItem.Channels -> SystemSettings.notifications(context)
-                ReliabilityItem.ExactAlarms -> SystemSettings.exactAlarms(context)
-                ReliabilityItem.FullScreen -> SystemSettings.fullScreenAlerts(context)
+            is ReliabilityEffect.Open -> {
+                permissionReturn()
+                when (effect.item) {
+                    ReliabilityItem.Battery -> SystemSettings.battery(context)
+                    ReliabilityItem.Notifications, ReliabilityItem.Channels -> SystemSettings.notifications(context)
+                    ReliabilityItem.ExactAlarms -> SystemSettings.exactAlarms(context)
+                    ReliabilityItem.FullScreen -> SystemSettings.fullScreenAlerts(context)
+                }
             }
         }
     }

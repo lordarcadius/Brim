@@ -20,11 +20,14 @@ import com.vipuljha.brim.R
 import com.vipuljha.brim.designsystem.components.BrimModalSheet
 import com.vipuljha.brim.designsystem.components.ChipGroup
 import com.vipuljha.brim.designsystem.components.ChipOption
+import com.vipuljha.brim.designsystem.rememberHaptics
+import com.vipuljha.brim.designsystem.theme.BrimTheme
 import com.vipuljha.brim.feature.settings.PauseContent
 import com.vipuljha.brim.ui.SystemSettings
 import com.vipuljha.brim.ui.TimePickerContent
 import com.vipuljha.brim.ui.mvi.CollectEffects
 import com.vipuljha.brim.ui.mvi.OnResume
+import com.vipuljha.brim.ui.rememberPermissionReturn
 import java.time.LocalDate
 import java.time.LocalTime
 import java.time.ZoneId
@@ -36,14 +39,23 @@ fun HomeRoute(onOpenReminders: () -> Unit, onOpenHistory: () -> Unit, viewModel:
     val context = LocalContext.current
     var showAdd by rememberSaveable { mutableStateOf(false) }
     var showPause by rememberSaveable { mutableStateOf(false) }
+    val haptics = rememberHaptics()
+    val reduced = BrimTheme.reducedMotion
+    val permissionReturn = rememberPermissionReturn(if (state?.banner is HomeBanner.Attention) 0 else 1)
 
     OnResume { viewModel.refreshDevice() }
     CollectEffects(viewModel.effects) { effect ->
         when (effect) {
-            is HomeEffect.OpenSystemSettings -> when (effect.issue) {
-                ReliabilityIssue.NotificationsOff, ReliabilityIssue.ChannelOff -> SystemSettings.notifications(context)
-                ReliabilityIssue.ExactAlarmsOff -> SystemSettings.exactAlarms(context)
-                ReliabilityIssue.BatteryRestricted -> SystemSettings.battery(context)
+            is HomeEffect.OpenSystemSettings -> {
+                permissionReturn()
+                when (effect.issue) {
+                    ReliabilityIssue.NotificationsOff, ReliabilityIssue.ChannelOff ->
+                        SystemSettings.notifications(context)
+
+                    ReliabilityIssue.ExactAlarmsOff -> SystemSettings.exactAlarms(context)
+
+                    ReliabilityIssue.BatteryRestricted -> SystemSettings.battery(context)
+                }
             }
 
             HomeEffect.OpenReminders -> onOpenReminders()
@@ -70,13 +82,34 @@ fun HomeRoute(onOpenReminders: () -> Unit, onOpenHistory: () -> Unit, viewModel:
         }
     }
 
-    HomeScreen(current, viewModel::onIntent)
+    // Goal reached: Confirm, then two ticks as the droplets burst (DESIGN.md §5).
+    LaunchedEffect(current.celebrateKey) {
+        if (current.celebrateKey == 0) return@LaunchedEffect
+        haptics.confirm()
+        if (reduced) return@LaunchedEffect
+        delay(GOAL_TICK_MILLIS)
+        haptics.tick()
+        delay(GOAL_TICK_GAP_MILLIS)
+        haptics.tick()
+    }
+
+    HomeScreen(current, onIntent = { intent ->
+        when (intent) {
+            is HomeIntent.Log -> haptics.confirm()
+            HomeIntent.Undo -> haptics.tick()
+            else -> Unit
+        }
+        viewModel.onIntent(intent)
+    })
 
     if (showAdd) {
         AddDrinkFlow(
             glassMl = current.glassMl,
             ounces = current.ounces,
-            onAdd = { ml, at -> viewModel.addDrink(ml, at) },
+            onAdd = { ml, at ->
+                haptics.confirm()
+                viewModel.addDrink(ml, at)
+            },
             onDismiss = { showAdd = false }
         )
     }
@@ -184,3 +217,6 @@ private fun AddDrinkFlow(
         }
     }
 }
+
+private const val GOAL_TICK_MILLIS = 420L
+private const val GOAL_TICK_GAP_MILLIS = 120L

@@ -11,6 +11,7 @@ import androidx.activity.viewModels
 import androidx.compose.runtime.getValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.vipuljha.brim.designsystem.components.BrimBackground
+import com.vipuljha.brim.designsystem.rememberHaptics
 import com.vipuljha.brim.designsystem.theme.BrimTheme
 import com.vipuljha.brim.ui.mvi.CollectEffects
 import dagger.hilt.android.AndroidEntryPoint
@@ -31,9 +32,15 @@ class AlertActivity : ComponentActivity() {
         setContent {
             val state by viewModel.state.collectAsStateWithLifecycle()
             CollectEffects(viewModel.closes) { finish() }
+            val haptics = rememberHaptics()
             BrimTheme {
                 BrimBackground {
-                    state?.let { AlertScreen(it, viewModel::onIntent) }
+                    state?.let {
+                        AlertScreen(it, onIntent = { intent ->
+                            if (intent == AlertIntent.Drank) haptics.confirm()
+                            viewModel.onIntent(intent)
+                        })
+                    }
                 }
             }
         }

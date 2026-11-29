@@ -16,7 +16,11 @@ data class PermissionsState(
     /** True once the battery check found nothing to change. */
     val batteryOk: Boolean = false,
     val fullScreen: PermissionStatus = PermissionStatus.NotAsked
-)
+) {
+    val grantedCount: Int
+        get() = listOf(notifications, exactAlarms, fullScreen).count { it == PermissionStatus.Granted } +
+            if (batteryOk) 1 else 0
+}
 
 @Immutable
 data class OnboardingUiState(

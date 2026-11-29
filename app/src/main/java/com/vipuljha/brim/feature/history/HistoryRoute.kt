@@ -19,6 +19,7 @@ import com.vipuljha.brim.R
 import com.vipuljha.brim.designsystem.components.BrimModalSheet
 import com.vipuljha.brim.designsystem.components.ChipGroup
 import com.vipuljha.brim.designsystem.components.ChipOption
+import com.vipuljha.brim.designsystem.rememberHaptics
 import com.vipuljha.brim.ui.TimePickerContent
 import com.vipuljha.brim.ui.mvi.CollectEffects
 import com.vipuljha.brim.ui.shortDateText
@@ -37,6 +38,15 @@ fun HistoryRoute(viewModel: HistoryViewModel = hiltViewModel()) {
             is HistoryEffect.PickDay -> pickDay = effect.current
         }
     }
+    val haptics = rememberHaptics()
+    val onIntent: (HistoryIntent) -> Unit = { intent ->
+        when (intent) {
+            is HistoryIntent.LogGlass, is HistoryIntent.Delete, HistoryIntent.DeleteEdited -> haptics.confirm()
+            HistoryIntent.Undo -> haptics.tick()
+            else -> Unit
+        }
+        viewModel.onIntent(intent)
+    }
     val current = state ?: return Box(Modifier.fillMaxSize())
     LaunchedEffect(current.undoMl) {
         if (current.undoMl != null) {
@@ -45,7 +55,7 @@ fun HistoryRoute(viewModel: HistoryViewModel = hiltViewModel()) {
         }
     }
 
-    HistoryScreen(current, viewModel::onIntent)
+    HistoryScreen(current, onIntent)
 
     val density = LocalDensity.current
     val wide = with(density) { LocalWindowInfo.current.containerSize.width.toDp() } >= 840.dp
@@ -56,7 +66,7 @@ fun HistoryRoute(viewModel: HistoryViewModel = hiltViewModel()) {
             title = stringResource(R.string.edit_title),
             closeLabel = stringResource(R.string.action_close)
         ) { _ ->
-            EditDrinkContent(edit, current.today, current.ounces, viewModel::onIntent)
+            EditDrinkContent(edit, current.today, current.ounces, onIntent)
         }
     }
     pickTime?.let { initial ->
