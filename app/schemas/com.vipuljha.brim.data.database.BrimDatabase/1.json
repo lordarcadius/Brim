@@ -1,0 +1,289 @@
+{
+  "formatVersion": 1,
+  "database": {
+    "version": 1,
+    "identityHash": "22021fea23c7195c6d38710aebfcaa46",
+    "entities": [
+      {
+        "tableName": "intake_entry",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `amount_ml` INTEGER NOT NULL, `timestamp_utc` INTEGER NOT NULL, `zone_id` TEXT NOT NULL, `local_epoch_day` INTEGER NOT NULL, `local_minute_of_day` INTEGER NOT NULL, `source` TEXT NOT NULL, `reminder_event_id` INTEGER, FOREIGN KEY(`reminder_event_id`) REFERENCES `reminder_event`(`id`) ON UPDATE NO ACTION ON DELETE SET NULL )",
+        "fields": [
+          {
+            "fieldPath": "id",
+            "columnName": "id",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "amountMl",
+            "columnName": "amount_ml",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "timestampUtc",
+            "columnName": "timestamp_utc",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "zoneId",
+            "columnName": "zone_id",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "localEpochDay",
+            "columnName": "local_epoch_day",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "localMinuteOfDay",
+            "columnName": "local_minute_of_day",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "source",
+            "columnName": "source",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "reminderEventId",
+            "columnName": "reminder_event_id",
+            "affinity": "INTEGER"
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": true,
+          "columnNames": [
+            "id"
+          ]
+        },
+        "indices": [
+          {
+            "name": "index_intake_entry_local_epoch_day",
+            "unique": false,
+            "columnNames": [
+              "local_epoch_day"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_intake_entry_local_epoch_day` ON `${TABLE_NAME}` (`local_epoch_day`)"
+          },
+          {
+            "name": "index_intake_entry_timestamp_utc",
+            "unique": false,
+            "columnNames": [
+              "timestamp_utc"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_intake_entry_timestamp_utc` ON `${TABLE_NAME}` (`timestamp_utc`)"
+          },
+          {
+            "name": "index_intake_entry_reminder_event_id",
+            "unique": false,
+            "columnNames": [
+              "reminder_event_id"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_intake_entry_reminder_event_id` ON `${TABLE_NAME}` (`reminder_event_id`)"
+          }
+        ],
+        "foreignKeys": [
+          {
+            "table": "reminder_event",
+            "onDelete": "SET NULL",
+            "onUpdate": "NO ACTION",
+            "columns": [
+              "reminder_event_id"
+            ],
+            "referencedColumns": [
+              "id"
+            ]
+          }
+        ]
+      },
+      {
+        "tableName": "reminder_event",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `scheduled_at_utc` INTEGER NOT NULL, `fired_at_utc` INTEGER NOT NULL, `alert_style` TEXT NOT NULL, `outcome` TEXT NOT NULL, `responded_at_utc` INTEGER, `snooze_count` INTEGER NOT NULL, `escalation_level` INTEGER NOT NULL, `nag_round` INTEGER NOT NULL, `repost_count` INTEGER NOT NULL, `last_alerted_at_utc` INTEGER, `snoozed_until_utc` INTEGER, `zone_id` TEXT NOT NULL, `local_epoch_day` INTEGER NOT NULL, `local_minute_of_day` INTEGER NOT NULL)",
+        "fields": [
+          {
+            "fieldPath": "id",
+            "columnName": "id",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "scheduledAtUtc",
+            "columnName": "scheduled_at_utc",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "firedAtUtc",
+            "columnName": "fired_at_utc",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "alertStyle",
+            "columnName": "alert_style",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "outcome",
+            "columnName": "outcome",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "respondedAtUtc",
+            "columnName": "responded_at_utc",
+            "affinity": "INTEGER"
+          },
+          {
+            "fieldPath": "snoozeCount",
+            "columnName": "snooze_count",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "escalationLevel",
+            "columnName": "escalation_level",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "nagRound",
+            "columnName": "nag_round",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "repostCount",
+            "columnName": "repost_count",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "lastAlertedAtUtc",
+            "columnName": "last_alerted_at_utc",
+            "affinity": "INTEGER"
+          },
+          {
+            "fieldPath": "snoozedUntilUtc",
+            "columnName": "snoozed_until_utc",
+            "affinity": "INTEGER"
+          },
+          {
+            "fieldPath": "zoneId",
+            "columnName": "zone_id",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "localEpochDay",
+            "columnName": "local_epoch_day",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "localMinuteOfDay",
+            "columnName": "local_minute_of_day",
+            "affinity": "INTEGER",
+            "notNull": true
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": true,
+          "columnNames": [
+            "id"
+          ]
+        },
+        "indices": [
+          {
+            "name": "index_reminder_event_local_epoch_day",
+            "unique": false,
+            "columnNames": [
+              "local_epoch_day"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_reminder_event_local_epoch_day` ON `${TABLE_NAME}` (`local_epoch_day`)"
+          },
+          {
+            "name": "index_reminder_event_scheduled_at_utc",
+            "unique": false,
+            "columnNames": [
+              "scheduled_at_utc"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_reminder_event_scheduled_at_utc` ON `${TABLE_NAME}` (`scheduled_at_utc`)"
+          },
+          {
+            "name": "index_reminder_event_outcome",
+            "unique": false,
+            "columnNames": [
+              "outcome"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_reminder_event_outcome` ON `${TABLE_NAME}` (`outcome`)"
+          }
+        ]
+      },
+      {
+        "tableName": "goal_change",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `effective_from_epoch_day` INTEGER NOT NULL, `goal_ml` INTEGER NOT NULL, `changed_at_utc` INTEGER NOT NULL)",
+        "fields": [
+          {
+            "fieldPath": "id",
+            "columnName": "id",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "effectiveFromEpochDay",
+            "columnName": "effective_from_epoch_day",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "goalMl",
+            "columnName": "goal_ml",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "changedAtUtc",
+            "columnName": "changed_at_utc",
+            "affinity": "INTEGER",
+            "notNull": true
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": true,
+          "columnNames": [
+            "id"
+          ]
+        },
+        "indices": [
+          {
+            "name": "index_goal_change_effective_from_epoch_day",
+            "unique": true,
+            "columnNames": [
+              "effective_from_epoch_day"
+            ],
+            "orders": [],
+            "createSql": "CREATE UNIQUE INDEX IF NOT EXISTS `index_goal_change_effective_from_epoch_day` ON `${TABLE_NAME}` (`effective_from_epoch_day`)"
+          }
+        ]
+      }
+    ],
+    "setupQueries": [
+      "CREATE TABLE IF NOT EXISTS room_master_table (id INTEGER PRIMARY KEY,identity_hash TEXT)",
+      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, '22021fea23c7195c6d38710aebfcaa46')"
+    ]
+  }
+}
