@@ -64,9 +64,14 @@ fun ScreenColumn(
 
 /** A top-level screen title ("Dashboard", "History"). */
 @Composable
-fun ScreenTitle(title: String, modifier: Modifier = Modifier, subtitle: String? = null) {
+fun ScreenTitle(
+    title: String,
+    modifier: Modifier = Modifier,
+    subtitle: String? = null,
+    titleModifier: Modifier = Modifier
+) {
     Column(modifier.padding(horizontal = 4.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-        BrimText(title, BrimTheme.type.title2, modifier = Modifier.semantics { heading() })
+        BrimText(title, BrimTheme.type.title2, modifier = titleModifier.semantics { heading() })
         if (subtitle != null) BrimText(subtitle, BrimTheme.type.callout, color = BrimTheme.colors.ink2)
     }
 }
@@ -78,10 +83,11 @@ fun BackHeader(
     backLabel: String,
     onBack: () -> Unit,
     modifier: Modifier = Modifier,
-    subtitle: String? = null
+    subtitle: String? = null,
+    titleModifier: Modifier = Modifier
 ) {
     Column(modifier, verticalArrangement = Arrangement.spacedBy(8.dp)) {
         CircleIconButton(BrimIcons.Back, backLabel, onBack, container = BrimTheme.colors.glass)
-        ScreenTitle(title, subtitle = subtitle)
+        ScreenTitle(title, subtitle = subtitle, titleModifier = titleModifier)
     }
 }

@@ -44,6 +44,7 @@ fun SettingRow(
     titleColor: Color = BrimTheme.colors.ink,
     showChevron: Boolean = false,
     onClick: (() -> Unit)? = null,
+    titleModifier: Modifier = Modifier,
     trailing: (@Composable () -> Unit)? = null
 ) {
     Row(
@@ -65,7 +66,7 @@ fun SettingRow(
     ) {
         if (icon != null) IconTile(icon)
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-            BrimText(title, BrimTheme.type.rowTitle, color = titleColor)
+            BrimText(title, BrimTheme.type.rowTitle, color = titleColor, modifier = titleModifier)
             if (subtitle != null) BrimText(subtitle, BrimTheme.type.callout, color = BrimTheme.colors.ink2)
         }
         if (value != null) BrimText(value, BrimTheme.type.body, color = valueColor)

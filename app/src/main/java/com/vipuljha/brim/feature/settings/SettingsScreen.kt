@@ -28,6 +28,7 @@ import com.vipuljha.brim.designsystem.icons.BrimIcons
 import com.vipuljha.brim.designsystem.theme.BrimTheme
 import com.vipuljha.brim.ui.amountText
 import com.vipuljha.brim.ui.everyPhrase
+import com.vipuljha.brim.ui.sharedTitle
 import com.vipuljha.brim.ui.timeText
 import com.vipuljha.brim.ui.volumeText
 
@@ -53,7 +54,8 @@ fun SettingsScreen(state: SettingsUiState, onIntent: (SettingsIntent) -> Unit, m
                 },
                 icon = BrimIcons.Bell,
                 showChevron = true,
-                onClick = { onIntent(SettingsIntent.OpenReminders) }
+                onClick = { onIntent(SettingsIntent.OpenReminders) },
+                titleModifier = Modifier.sharedTitle("reminders")
             )
             RowDivider()
             SettingRow(
@@ -62,6 +64,7 @@ fun SettingsScreen(state: SettingsUiState, onIntent: (SettingsIntent) -> Unit, m
                 icon = BrimIcons.Shield,
                 showChevron = true,
                 onClick = { onIntent(SettingsIntent.OpenReliability) },
+                titleModifier = Modifier.sharedTitle("reliability"),
                 trailing = {
                     if (state.reliabilityIssues == 0) {
                         StatusText(stringResource(R.string.settings_all_set), StatusTone.Good)

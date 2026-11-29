@@ -2,6 +2,7 @@ package com.vipuljha.brim.navigation
 
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.ContentTransform
+import androidx.compose.animation.SharedTransitionLayout
 import androidx.compose.animation.core.VisibilityThreshold
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -58,6 +59,7 @@ import com.vipuljha.brim.designsystem.theme.BrimTheme
 import com.vipuljha.brim.designsystem.theme.LocalBrimColors
 import com.vipuljha.brim.designsystem.theme.LocalBrimMotion
 import com.vipuljha.brim.designsystem.theme.LocalReducedMotion
+import com.vipuljha.brim.ui.LocalSharedTransitionScope
 
 /** Where each destination's content comes from. The app passes real routes; tests can pass fakes. */
 interface BrimScreens {
@@ -192,32 +194,36 @@ private fun BrimNavDisplay(
                     )
         }
     }
-    NavDisplay(
-        backStack = backStack,
-        onBack = { navigator.back() },
-        entryDecorators = listOf(
-            rememberSaveableStateHolderNavEntryDecorator(),
-            rememberViewModelStoreNavEntryDecorator()
-        ),
-        transitionSpec = { push() },
-        popTransitionSpec = { pop() },
-        predictivePopTransitionSpec = { _ ->
-            fadeIn(motion.effects.spec()) togetherWith
-                (scaleOut(motion.spatial.spec(), targetScale = 0.92f) + fadeOut(motion.effects.spec()))
-        },
-        entryProvider = entryProvider {
-            entry<BrimKey.Onboarding> { screens.Onboarding(onboardingFinished) }
-            entry<BrimKey.Home> { screens.Home(navigator) }
-            entry<BrimKey.Dashboard> { screens.Dashboard(navigator) }
-            entry<BrimKey.History> { screens.History(navigator) }
-            entry<BrimKey.Settings> { screens.Settings(navigator) }
-            entry<BrimKey.Reminders> { screens.Reminders(navigator) }
-            entry<BrimKey.ReminderStyle> { screens.ReminderStyle(navigator) }
-            entry<BrimKey.Reliability> { screens.Reliability(navigator) }
-            entry<BrimKey.Privacy> { screens.Privacy(navigator) }
-            entry<BrimKey.DesignLab> { screens.DesignLab(navigator) }
+    SharedTransitionLayout {
+        CompositionLocalProvider(LocalSharedTransitionScope provides this) {
+            NavDisplay(
+                backStack = backStack,
+                onBack = { navigator.back() },
+                entryDecorators = listOf(
+                    rememberSaveableStateHolderNavEntryDecorator(),
+                    rememberViewModelStoreNavEntryDecorator()
+                ),
+                transitionSpec = { push() },
+                popTransitionSpec = { pop() },
+                predictivePopTransitionSpec = { _ ->
+                    fadeIn(motion.effects.spec()) togetherWith
+                        (scaleOut(motion.spatial.spec(), targetScale = 0.92f) + fadeOut(motion.effects.spec()))
+                },
+                entryProvider = entryProvider {
+                    entry<BrimKey.Onboarding> { screens.Onboarding(onboardingFinished) }
+                    entry<BrimKey.Home> { screens.Home(navigator) }
+                    entry<BrimKey.Dashboard> { screens.Dashboard(navigator) }
+                    entry<BrimKey.History> { screens.History(navigator) }
+                    entry<BrimKey.Settings> { screens.Settings(navigator) }
+                    entry<BrimKey.Reminders> { screens.Reminders(navigator) }
+                    entry<BrimKey.ReminderStyle> { screens.ReminderStyle(navigator) }
+                    entry<BrimKey.Reliability> { screens.Reliability(navigator) }
+                    entry<BrimKey.Privacy> { screens.Privacy(navigator) }
+                    entry<BrimKey.DesignLab> { screens.DesignLab(navigator) }
+                }
+            )
         }
-    )
+    }
 }
 
 /**

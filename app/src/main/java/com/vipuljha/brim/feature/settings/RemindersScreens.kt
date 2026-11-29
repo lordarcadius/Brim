@@ -48,6 +48,7 @@ import com.vipuljha.brim.ui.currentLocale
 import com.vipuljha.brim.ui.durationText
 import com.vipuljha.brim.ui.intervalLabel
 import com.vipuljha.brim.ui.reminderSummary
+import com.vipuljha.brim.ui.sharedTitle
 import com.vipuljha.brim.ui.timeText
 import java.time.format.TextStyle
 
@@ -55,9 +56,12 @@ import java.time.format.TextStyle
 fun RemindersScreen(state: RemindersUiState, onIntent: (RemindersIntent) -> Unit, modifier: Modifier = Modifier) {
     val colors = BrimTheme.colors
     ScreenColumn(modifier, spacing = 14.dp) {
-        BackHeader(stringResource(R.string.rem_title), stringResource(R.string.action_back), {
-            onIntent(RemindersIntent.Back)
-        })
+        BackHeader(
+            stringResource(R.string.rem_title),
+            stringResource(R.string.action_back),
+            { onIntent(RemindersIntent.Back) },
+            titleModifier = Modifier.sharedTitle("reminders")
+        )
 
         GlassCard(shape = BrimShapes.cardL, padding = PaddingValues(18.dp)) {
             Row(
@@ -386,9 +390,12 @@ fun ReliabilityScreen(state: ReliabilityUiState, onIntent: (ReliabilityIntent) -
     val colors = BrimTheme.colors
     val problems = state.problems
     ScreenColumn(modifier, spacing = 14.dp) {
-        BackHeader(stringResource(R.string.rel_title), stringResource(R.string.action_back), {
-            onIntent(ReliabilityIntent.Back)
-        })
+        BackHeader(
+            stringResource(R.string.rel_title),
+            stringResource(R.string.action_back),
+            { onIntent(ReliabilityIntent.Back) },
+            titleModifier = Modifier.sharedTitle("reliability")
+        )
         GlassCard(
             shape = BrimShapes.cardL,
             padding = PaddingValues(18.dp)

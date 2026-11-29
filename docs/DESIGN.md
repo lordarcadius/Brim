@@ -215,10 +215,10 @@ There are no elevation levels. Depth comes from four things:
 
 1. Glass fill plus the 1 dp `edge` border.
 2. A shadow token (§2.1), drawn with `Modifier.dropShadow(shape, Shadow(…))`.
-3. A backdrop blur (24 dp, saturation 150%), only where content scrolls underneath: the tab bar, bottom sheets and the toast. Built in `designsystem` as `GlassSurface`: the screen content is recorded into a `GraphicsLayer`, and that layer is drawn blurred behind the surface with `RenderEffect.createBlurEffect` (available on every supported API, since minSdk is 31). Elsewhere the background is a smooth gradient, so a blur would be invisible and is skipped.
+3. A backdrop blur (24 dp, saturation 150%) behind the tab bar, where content scrolls underneath. Built in `designsystem` as `Backdrop` with `Modifier.backdropSource` and `Modifier.backdropBlur`: the background and screens are recorded into a `GraphicsLayer`, and that layer is drawn blurred behind the bar with a `BlurEffect` (available on every supported API, since minSdk is 31). Sheets (97% opaque, in their own window) and the solid toast skip it, since a blur would not show; elsewhere the background is a smooth gradient.
 4. Stacking order: background < cards < tab bar < toast < scrim < sheet < dialogs.
 
-**Fallback:** in battery saver mode, when blur can't be used, and in Robolectric screenshots, `GlassSurface` uses `glassStrong` without blur.
+**Fallback:** in battery saver mode, when blur can't be used, and in Robolectric screenshots, the tab bar uses `glassStrong` without blur.
 
 ---
 
@@ -245,8 +245,8 @@ Every component lives in `designsystem`. Each is stateless, previewable in light
 | 3.14 | `Banner` | Radius 20, `warnBg` + `warnBorder`, 20 dp icon, title (14 / 600 `warnInk`), optional body (13 `warnSub`), trailing 40 dp `button` pill ("Resume", "Fix"). At most one at a time. |
 | 3.15 | `UndoToast` | 56 dp, radius 20, `toast` fill, `shadowToast`, white text ("Added 250 ml") plus an "Undo" text button in `#9FCBFF`. Sits 16 dp above the tab bar. Timeout: `AccessibilityManager.getRecommendedTimeoutMillis(5000, CONTROLS or TEXT)`. Swipe down to dismiss. |
 | 3.16 | `Sheet` | Bottom sheet: `sheet` fill, top radius 32, `shadowSheet`, a 36 × 4 dp `handle`, title (`headline`) with a close button. Scrim behind. Dismissed by drag, close, scrim tap or Back. |
-| 3.17 | `TabBar` | Floating `GlassSurface` pill (§2.4). Four 24 dp icons with `tag` labels: Home, Dashboard, History, Settings. The selected tab gets an `accentSoft` pill (radius 28) and `accentText`; the rest use `ink2`. |
-| 3.18 | `NavigationRail` | Expanded widths (§11): the same items, vertical, in a `GlassSurface` column. |
+| 3.17 | `TabBar` | Floating glass pill with the backdrop blur (§2.4). Four 24 dp icons with `tag` labels: Home, Dashboard, History, Settings. The selected tab gets an `accentSoft` pill (radius 28) and `accentText`; the rest use `ink2`. |
+| 3.18 | `NavigationRail` | Expanded widths (§11): the same items, vertical, in a glass column (no blur: content never scrolls under it). |
 | 3.19 | `Badge` | Radius 12, `captionStrong`, `accentSoft` / `accentText` or `goodSoft` / `good`. |
 | 3.20 | `SettingRow` | 56 dp minimum. Optional 36 dp icon tile (radius 12), title (`rowTitle`), subtitle (`callout`, `ink2`), trailing value, chevron, switch or status. |
 | 3.21 | `StreakDots` | Seven 8 dp dots: `accent` = goal met, `track` = not met, an outlined dot for today. |
@@ -348,7 +348,7 @@ The next-reminder countdown ("in 1 h 12 min") updates once a minute with no anim
 | N2 | Push and pop | Open Reminders, Reminder style or Reliability; Back | Shared X axis: the incoming screen slides in 24 dp from the right and fades in; the outgoing screen slides 24 dp left and fades out. Pop reverses it. | Slide `spatial`, fade `effects` | Crossfade |
 | N3 | Predictive back | Back gesture on a pushed screen | The current screen scales to 0.92, moves up to 24 dp toward the swipe edge and rounds its corners to 32 dp; the previous screen shows behind it | Follows gesture progress (Nav3 `predictivePopTransitionSpec`); `spatial` to commit or cancel | Crossfade on commit |
 | N4 | Shared title | Settings row → Reminders or Reliability | The row's title grows into the screen's large title | `sharedBounds` in a `SharedTransitionLayout`, `spatial` | Crossfade |
-| N5 | Shared drink | History row → Edit drink | The row's amount ("330 ml") moves into the sheet's big amount | `sharedBounds`, `spatial` | Crossfade |
+| N5 | Shared drink | History row → Edit drink | Not built: on phones Edit drink is a sheet in its own window, which a shared element can't cross. The sheet slides up (S1); on wide screens the side pane crossfades. | n/a | Crossfade |
 | N6 | Onboarding steps | Continue or Back | Shared X axis as in N2; "1 of 3" crossfades | `spatial`, `effects` | Crossfade |
 | N7 | First Home | Finish onboarding | Home's sections (greeting, hero, stats, buttons) rise 12 dp and fade in, 40 ms apart | `spatialSlow` + `effects` | Crossfade |
 | N8 | Splash exit | App start | The system splash icon fades and scales to 1.06 | 200 ms via `setOnExitAnimationListener` | Fade only |
