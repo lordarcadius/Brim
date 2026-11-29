@@ -93,6 +93,7 @@ class SettingsViewModelsTest {
         reminders.setTime(start = true, LocalTime.of(7, 30))
         reminders.onIntent(RemindersIntent.SetSnooze(15))
         reminders.onIntent(RemindersIntent.SetNag(true))
+        reminders.onIntent(RemindersIntent.SetStickyRepost(true))
 
         val saved = graph.settings.current.value
         assertThat(saved.schedule.interval).isEqualTo(Duration.ofMinutes(90))
@@ -100,6 +101,7 @@ class SettingsViewModelsTest {
         assertThat(saved.schedule.window.start).isEqualTo(LocalTime.of(7, 30))
         assertThat(saved.alerts.defaultSnooze).isEqualTo(Duration.ofMinutes(15))
         assertThat(saved.alerts.nag.enabled).isTrue()
+        assertThat(saved.alerts.stickyRepost).isTrue()
     }
 
     @Test

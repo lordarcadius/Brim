@@ -255,6 +255,7 @@ class RemindersViewModel @Inject constructor(
             nagOn = s.alerts.nag.enabled,
             nagRounds = s.alerts.nag.rounds,
             nagGapMinutes = s.alerts.nag.interval.toMinutes().toInt(),
+            stickyRepost = s.alerts.stickyRepost,
             alarmSoundName = s.alerts.alarmSoundUri,
             vibrate = s.alerts.vibrate,
             reliable = status.topIssue() == null,
@@ -306,6 +307,10 @@ class RemindersViewModel @Inject constructor(
 
             is RemindersIntent.SetNag -> update {
                 it.copy(alerts = it.alerts.copy(nag = it.alerts.nag.copy(enabled = intent.on)))
+            }
+
+            is RemindersIntent.SetStickyRepost -> update {
+                it.copy(alerts = it.alerts.copy(stickyRepost = intent.on))
             }
 
             RemindersIntent.PickSound -> emit(RemindersEffect.PickSound(settings.value?.alerts?.alarmSoundUri))

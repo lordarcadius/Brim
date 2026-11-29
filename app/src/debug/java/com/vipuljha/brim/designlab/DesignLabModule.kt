@@ -1,5 +1,6 @@
 package com.vipuljha.brim.designlab
 
+import com.vipuljha.brim.data.ClockShift
 import com.vipuljha.brim.ui.DebugPanel
 import dagger.Binds
 import dagger.Module
@@ -13,4 +14,7 @@ abstract class DesignLabModule {
     @Binds
     @IntoSet
     abstract fun designLab(panel: DesignLabPanel): DebugPanel
+
+    @Binds
+    abstract fun clockShift(shift: DebugClockShift): ClockShift
 }

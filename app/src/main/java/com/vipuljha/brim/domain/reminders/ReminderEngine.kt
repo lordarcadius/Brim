@@ -18,7 +18,8 @@ enum class MessageContext { First, General, OnTrack, Behind, NearGoal, Snoozed, 
 
 /** Pure reminder decisions. Android code carries them out. */
 object ReminderEngine {
-    private const val MAX_REPEEKS = 3
+    /** Re-peeks and sticky re-posts share this budget, so one reminder never comes back more than three times. */
+    const val MAX_REPOSTS = 3
 
     /**
      * The earliest of: the next regular reminder, and whatever the open reminder still needs
@@ -75,7 +76,7 @@ object ReminderEngine {
                     )
                 )
             }
-            if (event.alertStyle == AlertStyle.STICKY_HEADS_UP && event.repostCount < MAX_REPEEKS) {
+            if (event.alertStyle == AlertStyle.STICKY_HEADS_UP && event.repostCount < MAX_REPOSTS) {
                 add(AlarmPlan(last + alerts.rePeekInterval, AlarmKind.REPEEK, event.id, alarmClock = false))
             }
             if (event.alertStyle == AlertStyle.ALARM && event.escalationLevel == 0) {

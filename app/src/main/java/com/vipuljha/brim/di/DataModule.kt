@@ -4,6 +4,7 @@ import android.content.Context
 import androidx.datastore.core.DataStore
 import androidx.datastore.dataStoreFile
 import androidx.room3.Room
+import com.vipuljha.brim.data.ClockShift
 import com.vipuljha.brim.data.DeviceClock
 import com.vipuljha.brim.data.backup.JsonUserDataRepository
 import com.vipuljha.brim.data.database.BrimDatabase
@@ -26,12 +27,14 @@ import com.vipuljha.brim.domain.TransactionRunner
 import com.vipuljha.brim.domain.UserDataRepository
 import com.vipuljha.brim.model.UserSettings
 import dagger.Binds
+import dagger.BindsOptionalOf
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
 import dagger.hilt.android.qualifiers.ApplicationContext
 import dagger.hilt.components.SingletonComponent
 import java.time.Clock
+import java.util.Optional
 import javax.inject.Singleton
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
@@ -64,7 +67,7 @@ object StorageModule {
 
     @Provides
     @Singleton
-    fun clock(): Clock = DeviceClock()
+    fun clock(shift: Optional<ClockShift>): Clock = DeviceClock(shift.orElse(null))
 }
 
 @Module
@@ -90,4 +93,7 @@ interface RepositoryModule {
 
     @Binds
     fun currentDay(impl: ClockCurrentDay): CurrentDay
+
+    @BindsOptionalOf
+    fun clockShift(): ClockShift
 }

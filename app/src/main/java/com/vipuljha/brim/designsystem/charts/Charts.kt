@@ -36,6 +36,7 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
@@ -47,6 +48,7 @@ import androidx.compose.ui.unit.dp
 import com.vipuljha.brim.designsystem.components.BrimText
 import com.vipuljha.brim.designsystem.theme.BrimShapes
 import com.vipuljha.brim.designsystem.theme.BrimTheme
+import kotlin.math.roundToInt
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
@@ -157,13 +159,22 @@ fun BarChart(
                     pathEffect = PathEffect.dashPathEffect(floatArrayOf(5.dp.toPx(), 4.dp.toPx()))
                 )
             }
+            // Centred on the goal line in an opaque pill, so it stays readable where a bar reaches it.
             BrimText(
                 goalLabel,
                 BrimTheme.type.tag,
                 color = colors.ink2,
                 modifier = Modifier
                     .align(Alignment.TopEnd)
-                    .padding(top = (height * (1f - goal / max) - 18.dp).coerceAtLeast(0.dp))
+                    .layout { measurable, constraints ->
+                        val placeable = measurable.measure(constraints)
+                        val lineY = height.toPx() * (1f - goal / max)
+                        val y = (lineY - placeable.height / 2f).roundToInt()
+                            .coerceIn(0, (height.toPx() - placeable.height).roundToInt().coerceAtLeast(0))
+                        layout(placeable.width, placeable.height) { placeable.place(0, y) }
+                    }
+                    .background(colors.surface, BrimShapes.full)
+                    .padding(horizontal = 8.dp, vertical = 2.dp)
                     .clearAndSetSemantics {}
             )
         }

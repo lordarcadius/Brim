@@ -5,6 +5,7 @@ import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
 import com.vipuljha.brim.MainActivity
+import com.vipuljha.brim.data.toSystemTime
 import com.vipuljha.brim.domain.IntakeRepository
 import com.vipuljha.brim.domain.ReminderEventRepository
 import com.vipuljha.brim.domain.ReminderScheduler
@@ -56,7 +57,7 @@ class AlarmScheduler @Inject constructor(
 
     private fun set(plan: AlarmPlan, pending: PendingIntent) {
         val manager = alarms ?: return
-        val at = plan.at.toEpochMilli()
+        val at = clock.toSystemTime(plan.at).toEpochMilli()
         when {
             plan.alarmClock && manager.canScheduleExactAlarms() -> {
                 val show = PendingIntent.getActivity(

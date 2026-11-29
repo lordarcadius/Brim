@@ -69,6 +69,8 @@
         <item quantity="one">Up to %1$d more time, %2$d min apart, only during active hours.</item>
         <item quantity="other">Up to %1$d more times, %2$d min apart, only during active hours.</item>
     </plurals>
+    <string name="rem_sticky_repost">Bring it back if I swipe it away</string>
+    <string name="rem_sticky_repost_body">Up to 3 times, so a stray swipe doesn\'t lose it.</string>
     <string name="rem_sound_vibration">Sound and vibration</string>
     <string name="rem_alarm_sound">Alarm sound</string>
     <string name="rem_alarm_sound_body">Used by the Alarm style · %1$s</string>

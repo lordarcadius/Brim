@@ -30,7 +30,7 @@ class MainActivity : ComponentActivity() {
 
     private val viewModel: MainViewModel by viewModels()
 
-    override fun ponCreate(savedInstanceState: Bundle?) {
+    override fun onCreate(savedInstanceState: Bundle?) {
         // The splash stays until settings are read, so the first frame is already the right screen.
         installSplashScreen().setKeepOnScreenCondition { viewModel.state.value == null }
         super.onCreate(savedInstanceState)

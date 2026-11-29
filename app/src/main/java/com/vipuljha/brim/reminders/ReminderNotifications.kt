@@ -63,7 +63,7 @@ class ReminderNotifications @Inject constructor(@param:ApplicationContext privat
             .setAutoCancel(false)
         if (sticky) {
             builder.setSubText(context.getString(R.string.notif_waiting))
-            builder.setProgress(content.goalMl.coerceAtLeast(1), content.intakeMl.coerceAtMost(content.goalMl), false)
+            builder.setStyle(progress(content))
         }
         if (style == AlertStyle.FULL_SCREEN || style == AlertStyle.ALARM) {
             builder.setFullScreenIntent(fullScreen(eventId), true)
@@ -89,6 +89,14 @@ class ReminderNotifications @Inject constructor(@param:ApplicationContext privat
     }
 
     fun cancel() = manager.cancel(REMINDER_ID)
+
+    /** Today's intake as an unpromoted progress style on API 36+; older versions get a plain bar (PLAN D-22). */
+    private fun progress(content: ReminderContent): NotificationCompat.ProgressStyle {
+        val goal = content.goalMl.coerceAtLeast(1)
+        return NotificationCompat.ProgressStyle()
+            .setProgressSegments(listOf(NotificationCompat.ProgressStyle.Segment(goal).setColor(ACCENT)))
+            .setProgress(content.intakeMl.coerceIn(0, goal))
+    }
 
     private fun post(id: Int, notification: Notification) {
         val allowed = Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU ||

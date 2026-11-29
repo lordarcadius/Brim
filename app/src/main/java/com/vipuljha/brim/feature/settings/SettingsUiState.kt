@@ -86,6 +86,7 @@ data class RemindersUiState(
     val nagOn: Boolean,
     val nagRounds: Int = 2,
     val nagGapMinutes: Int = 15,
+    val stickyRepost: Boolean = false,
     val alarmSoundName: String?,
     val vibrate: Boolean,
     val reliable: Boolean,
@@ -118,6 +119,8 @@ sealed interface RemindersIntent {
     data class SetSnooze(val minutes: Int) : RemindersIntent
 
     data class SetNag(val on: Boolean) : RemindersIntent
+
+    data class SetStickyRepost(val on: Boolean) : RemindersIntent
 
     data object PickSound : RemindersIntent
 

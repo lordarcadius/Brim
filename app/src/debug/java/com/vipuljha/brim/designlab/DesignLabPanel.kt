@@ -21,6 +21,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
@@ -33,6 +34,7 @@ import androidx.compose.ui.platform.ClipEntry
 import androidx.compose.ui.platform.LocalClipboard
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.vipuljha.brim.designsystem.charts.BarChart
 import com.vipuljha.brim.designsystem.charts.BarDatum
 import com.vipuljha.brim.designsystem.charts.HourChart
@@ -61,24 +63,27 @@ import com.vipuljha.brim.designsystem.theme.SpringToken
 import com.vipuljha.brim.designsystem.water.WaterCard
 import com.vipuljha.brim.feature.alert.AlertSamples
 import com.vipuljha.brim.feature.alert.AlertScreen
+import com.vipuljha.brim.model.AlertStyle
 import com.vipuljha.brim.ui.DebugPanel
 import com.vipuljha.brim.ui.currentLocale
 import com.vipuljha.brim.ui.format.formatAmount
+import java.time.Duration
+import java.time.ZoneId
+import java.time.format.DateTimeFormatter
 import java.util.Locale
 import javax.inject.Inject
 import kotlin.math.roundToInt
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
 /** Plays every key animation on demand, with live spring controls (DESIGN.md §4.6). */
-class DesignLabPanel @Inject constructor(private val coordinator: com.vipuljha.brim.reminders.ReminderCoordinator) :
-    DebugPanel {
+class DesignLabPanel @Inject constructor(private val tools: DebugTools) : DebugPanel {
     @Composable
-    override fun Content(onBack: () -> Unit) = DesignLab(onBack, onFireReminder = { coordinator.fireNow() })
+    override fun Content(onBack: () -> Unit) = DesignLab(onBack, tools)
 }
 
 @Composable
-private fun DesignLab(onBack: () -> Unit, onFireReminder: suspend () -> Unit) {
-    val scope = rememberCoroutineScope()
+private fun DesignLab(onBack: () -> Unit, tools: DebugTools) {
     var motion by remember { mutableStateOf(BrimMotion()) }
     var dark by remember { mutableStateOf(false) }
     var reduced by remember { mutableStateOf(false) }
@@ -91,7 +96,7 @@ private fun DesignLab(onBack: () -> Unit, onFireReminder: suspend () -> Unit) {
                     onBack,
                     subtitle = "Play each animation and tune the springs. Debug builds only."
                 )
-                PrimaryButton("Fire a reminder now", { scope.launch { onFireReminder() } }, Modifier.fillMaxWidth())
+                ReminderTools(tools)
                 GlassCard {
                     SwitchRow("Dark", dark, { dark = it })
                     SwitchRow("Reduced motion", reduced, { reduced = it })
@@ -111,6 +116,76 @@ private fun Demo(title: String, content: @Composable ColumnScope.() -> Unit) {
     GlassCard(shape = BrimShapes.cardL, padding = PaddingValues(18.dp)) {
         BrimText(title, BrimTheme.type.heading, modifier = Modifier.padding(bottom = 12.dp))
         Column(verticalArrangement = Arrangement.spacedBy(12.dp), content = content)
+    }
+}
+
+@Composable
+private fun ReminderTools(tools: DebugTools) {
+    val scope = rememberCoroutineScope()
+    val settings by tools.settings.collectAsStateWithLifecycle(initialValue = null)
+    val offset by tools.clockOffset.collectAsStateWithLifecycle()
+    var style by remember { mutableStateOf(AlertStyle.HEADS_UP) }
+    var seedResult by remember { mutableStateOf<String?>(null) }
+    val now by produceState(tools.now(), offset) {
+        while (true) {
+            value = tools.now()
+            delay(1_000)
+        }
+    }
+    val locale = currentLocale()
+    Demo("Reminder tools") {
+        ChipGroup(
+            options = listOf(
+                ChipOption(AlertStyle.HEADS_UP, "Heads-up"),
+                ChipOption(AlertStyle.STICKY, "Sticky"),
+                ChipOption(AlertStyle.STICKY_HEADS_UP, "Nudge"),
+                ChipOption(AlertStyle.FULL_SCREEN, "Full screen"),
+                ChipOption(AlertStyle.ALARM, "Alarm")
+            ),
+            selected = style,
+            onSelect = { style = it },
+            columns = 3
+        )
+        PrimaryButton("Fire a reminder now", { scope.launch { tools.fire(style) } }, Modifier.fillMaxWidth())
+        SwitchRow(
+            "Remind every minute",
+            settings?.schedule?.interval == Duration.ofMinutes(1),
+            { on -> scope.launch { tools.setEveryMinute(on) } }
+        )
+        BrimText(
+            "App time: " + DateTimeFormatter.ofPattern("EEE d MMM, HH:mm:ss", locale)
+                .format(now.atZone(ZoneId.systemDefault())) + offsetLabel(offset),
+            BrimTheme.type.body
+        )
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            GlassButton("+1 h", { scope.launch { tools.shiftClock(Duration.ofHours(1)) } }, Modifier.weight(1f))
+            GlassButton("+1 day", { scope.launch { tools.shiftClock(Duration.ofDays(1)) } }, Modifier.weight(1f))
+            GlassButton("Reset", { scope.launch { tools.shiftClock(null) } }, Modifier.weight(1f))
+        }
+        GlassButton("Add 90 days of sample data", {
+            scope.launch {
+                val added = tools.seed()
+                seedResult = if (added == null) {
+                    "There's already history before today."
+                } else {
+                    "Added ${added.first} drinks and ${added.second} reminders."
+                }
+            }
+        }, Modifier.fillMaxWidth())
+        seedResult?.let { BrimText(it, BrimTheme.type.caption, color = BrimTheme.colors.ink2) }
+    }
+}
+
+private fun offsetLabel(offset: Duration): String {
+    if (offset.isZero) return ""
+    val days = offset.toDays()
+    val hours = offset.minusDays(days).toHours()
+    return buildString {
+        append(" (+")
+        if (days > 0) append("${days}d")
+        if (days > 0 && hours > 0) append(' ')
+        if (hours > 0) append("${hours}h")
+        append(')')
     }
 }
 

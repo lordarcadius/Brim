@@ -28,6 +28,7 @@ import java.time.Instant
 import java.util.Locale
 import javax.inject.Inject
 import javax.inject.Singleton
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.first
 
 /**
@@ -61,8 +62,8 @@ class ReminderCoordinator @Inject constructor(
     }
 
     /** Debug builds: raise a regular reminder right now, whatever the schedule says. */
-    suspend fun fireNow() {
-        handle(AlarmKind.REGULAR, null)
+    suspend fun fireNow(style: AlertStyle? = null) {
+        handle(AlarmKind.REGULAR, null, style)
         scheduler.reschedule()
     }
 
@@ -105,19 +106,33 @@ class ReminderCoordinator @Inject constructor(
             }
 
             ReminderAction.DISMISSED -> {
-                respond(eventId, ReminderOutcome.SKIPPED)
+                val sticky = event.alertStyle == AlertStyle.STICKY || event.alertStyle == AlertStyle.STICKY_HEADS_UP
+                if (s.alerts.stickyRepost && sticky && event.repostCount < ReminderEngine.MAX_REPOSTS) {
+                    repost(eventId, s)
+                } else {
+                    respond(eventId, ReminderOutcome.SKIPPED)
+                }
             }
         }
         scheduler.reschedule()
     }
 
-    private suspend fun handle(kind: AlarmKind, eventId: Long?) {
+    /** Puts a swiped sticky reminder back, quietly, after a short pause (PLAN D-27). */
+    private suspend fun repost(eventId: Long, s: UserSettings) {
+        delay(REPOST_DELAY)
+        val event = events.get(eventId)?.takeIf { it.isOpen } ?: return
+        val updated = event.copy(repostCount = event.repostCount + 1)
+        events.update(updated)
+        alert(updated, updated.alertStyle, AlarmKind.REGULAR, s, sound = false)
+    }
+
+    private suspend fun handle(kind: AlarmKind, eventId: Long?, styleOverride: AlertStyle? = null) {
         val s = settings.settings.first()
         val now = clock.instant()
         when (kind) {
             AlarmKind.REGULAR -> {
                 events.openEvent()?.let { close(it) }
-                val style = s.alerts.style
+                val style = styleOverride ?: s.alerts.style
                 val event =
                     ReminderEvent(
                         scheduledAt = now,
@@ -287,5 +302,6 @@ class ReminderCoordinator @Inject constructor(
     private companion object {
         const val MAX_STEPS = 4
         val TOLERANCE: Duration = Duration.ofSeconds(30)
+        const val REPOST_DELAY = 2_000L
     }
 }

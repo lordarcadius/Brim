@@ -3,12 +3,14 @@ package com.vipuljha.brim.reminders
 import android.Manifest
 import android.app.AlarmManager
 import android.app.Application
+import android.app.Notification
 import android.app.NotificationManager
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.google.common.truth.Truth.assertThat
 import com.vipuljha.brim.domain.reminders.ReminderAction
 import com.vipuljha.brim.domain.usecase.RespondToReminder
+import com.vipuljha.brim.model.AlertStyle
 import com.vipuljha.brim.model.ReminderOutcome
 import com.vipuljha.brim.model.UserSettings
 import com.vipuljha.brim.model.Volume
@@ -128,5 +130,67 @@ class ReminderCoordinatorTest {
         assertThat(
             alarms.peekNextScheduledAlarm()!!.triggerAtTime
         ).isEqualTo(graph.clock.instant().plus(Duration.ofHours(1)).toEpochMilli())
+    }
+
+    @Test
+    fun aDebugReminderCanUseAnyStyle() = runTest {
+        coordinator.fireNow(AlertStyle.STICKY)
+
+        assertThat(graph.events.events.value.single().alertStyle).isEqualTo(AlertStyle.STICKY)
+        val posted = notifications.allNotifications.single()
+        assertThat(posted.channelId).isEqualTo(ReminderChannels.STICKY)
+        assertThat(posted.flags and Notification.FLAG_ONGOING_EVENT).isNotEqualTo(0)
+    }
+
+    @Test
+    fun swipingAReminderAwaySkipsIt() = runTest {
+        coordinator.fireNow(AlertStyle.STICKY)
+        val id = graph.events.events.value.single().id
+
+        coordinator.onAction(ReminderAction.DISMISSED, id)
+
+        assertThat(graph.events.events.value.single().outcome).isEqualTo(ReminderOutcome.SKIPPED)
+    }
+
+    @Test
+    fun withStickyRepostOnASwipedReminderComesBackQuietly() = runTest {
+        enableStickyRepost()
+        coordinator.fireNow(AlertStyle.STICKY)
+        val id = graph.events.events.value.single().id
+        app.getSystemService(NotificationManager::class.java).cancelAll()
+
+        coordinator.onAction(ReminderAction.DISMISSED, id)
+
+        val event = graph.events.events.value.single()
+        assertThat(event.outcome).isEqualTo(ReminderOutcome.PENDING)
+        assertThat(event.repostCount).isEqualTo(1)
+        assertThat(notifications.allNotifications.single().channelId).isEqualTo(ReminderChannels.STICKY)
+    }
+
+    @Test
+    fun stickyRepostStopsAfterThreeTimes() = runTest {
+        enableStickyRepost()
+        coordinator.fireNow(AlertStyle.STICKY)
+        val id = graph.events.events.value.single().id
+
+        repeat(4) { coordinator.onAction(ReminderAction.DISMISSED, id) }
+
+        val event = graph.events.events.value.single()
+        assertThat(event.outcome).isEqualTo(ReminderOutcome.SKIPPED)
+        assertThat(event.repostCount).isEqualTo(3)
+    }
+
+    @Test
+    fun stickyRemindersShowTodaysProgress() = runTest {
+        coordinator.fireNow(AlertStyle.STICKY)
+
+        val extras = notifications.allNotifications.single().extras
+        assertThat(extras.getInt(Notification.EXTRA_PROGRESS_MAX)).isEqualTo(2000)
+        assertThat(extras.getInt(Notification.EXTRA_PROGRESS)).isEqualTo(0)
+    }
+
+    private fun enableStickyRepost() {
+        val current = graph.settings.current.value
+        graph.settings.current.value = current.copy(alerts = current.alerts.copy(stickyRepost = true))
     }
 }

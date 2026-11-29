@@ -199,6 +199,15 @@ fun RemindersScreen(state: RemindersUiState, onIntent: (RemindersIntent) -> Unit
                     checked = state.nagOn,
                     onCheckedChange = { onIntent(RemindersIntent.SetNag(it)) }
                 )
+                if (state.style == StyleChoice.Sticky || state.style == StyleChoice.StickyNudge) {
+                    RowDivider()
+                    SwitchRow(
+                        title = stringResource(R.string.rem_sticky_repost),
+                        subtitle = stringResource(R.string.rem_sticky_repost_body),
+                        checked = state.stickyRepost,
+                        onCheckedChange = { onIntent(RemindersIntent.SetStickyRepost(it)) }
+                    )
+                }
             }
 
             Section(stringResource(R.string.rem_sound_vibration)) {

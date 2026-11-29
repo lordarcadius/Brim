@@ -602,6 +602,7 @@ Measurements match the canvas on a 390 × 844 dp phone. "States" lists every sta
     - "Style" row → Reminder style;
     - '"Later" snoozes for' chips 5 / 10 / 15 / 30 min with the caption "You can still pick another length on the full-screen reminder.";
     - "Remind again if I miss one" switch with "Up to 2 more times, 15 min apart, only during active hours.";
+    - "Bring it back if I swipe it away" switch with "Up to 3 times, so a stray swipe doesn't lose it." Shown only for the two sticky styles (D-27);
     - "Sound and vibration" with "Alarm sound" (system ringtone picker; "Used by the Alarm style · Default") and a "Vibrate" switch.
   - Footer status row: "Reminders are set up to arrive on time · Details" → Reliability.
 - **States:**
