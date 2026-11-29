@@ -13,10 +13,10 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import com.vipuljha.brim.designsystem.theme.BrimTheme
+import kotlinx.coroutines.delay
 import kotlin.math.cos
 import kotlin.math.sin
 import kotlin.random.Random
-import kotlinx.coroutines.delay
 
 private class Drop(val angle: Float, val distance: Float, val radius: Float)
 

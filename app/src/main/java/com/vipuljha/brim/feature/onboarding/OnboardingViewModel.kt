@@ -11,9 +11,6 @@ import com.vipuljha.brim.model.Volume
 import com.vipuljha.brim.model.VolumeUnit
 import com.vipuljha.brim.ui.mvi.MviViewModel
 import dagger.hilt.android.lifecycle.HiltViewModel
-import java.time.Duration
-import java.time.LocalTime
-import javax.inject.Inject
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -21,6 +18,9 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import java.time.Duration
+import java.time.LocalTime
+import javax.inject.Inject
 
 sealed interface OnboardingEffect {
     data object RequestNotifications : OnboardingEffect
@@ -53,10 +53,9 @@ class OnboardingViewModel @Inject constructor(
     private val choices = MutableStateFlow(OnboardingUiState())
     private val asked = MutableStateFlow(Asked())
 
-    override val state: StateFlow<OnboardingUiState> = combine(choices, asked, device.status) {
-            choices,
-            asked,
-            status
+    override val state: StateFlow<OnboardingUiState> = combine(choices, asked, device.status) { choices,
+                                                                                                asked,
+                                                                                                status
         ->
         choices.copy(permissions = permissions(status, asked))
     }.stateIn(viewModelScope, SharingStarted.Eagerly, OnboardingUiState())

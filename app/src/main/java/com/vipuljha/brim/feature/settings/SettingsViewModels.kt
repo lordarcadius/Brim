@@ -25,11 +25,6 @@ import com.vipuljha.brim.model.VolumeUnit
 import com.vipuljha.brim.model.needsFullScreen
 import com.vipuljha.brim.ui.mvi.MviViewModel
 import dagger.hilt.android.lifecycle.HiltViewModel
-import java.time.Clock
-import java.time.Duration
-import java.time.Instant
-import java.time.LocalTime
-import javax.inject.Inject
 import kotlinx.collections.immutable.toImmutableList
 import kotlinx.collections.immutable.toImmutableSet
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -40,6 +35,11 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
+import java.time.Clock
+import java.time.Duration
+import java.time.Instant
+import java.time.LocalTime
+import javax.inject.Inject
 
 fun AlertStyle.toChoice(): StyleChoice = when (this) {
     AlertStyle.HEADS_UP -> StyleChoice.Notification
@@ -97,11 +97,10 @@ class SettingsViewModel @Inject constructor(
     private val backup = MutableStateFlow(BackupStatus.Idle)
     private val goal = currentDay.changes().flatMapLatest { goalForDay.observe(it) }
 
-    override val state: StateFlow<SettingsUiState?> = combine(observeSettings(), goal, device.status, backup) {
-            s,
-            goal,
-            status,
-            backup
+    override val state: StateFlow<SettingsUiState?> = combine(observeSettings(), goal, device.status, backup) { s,
+                                                                                                                goal,
+                                                                                                                status,
+                                                                                                                backup
         ->
         SettingsUiState(
             remindersOn = s.schedule.enabled,
@@ -224,10 +223,9 @@ class RemindersViewModel @Inject constructor(
 ) : MviViewModel<RemindersUiState?, RemindersIntent, RemindersEffect>() {
     private val settings = observeSettings().stateIn(viewModelScope, SharingStarted.Eagerly, null)
 
-    override val state: StateFlow<RemindersUiState?> = combine(observeSettings(), observeToday(), device.status) {
-            s,
-            day,
-            status
+    override val state: StateFlow<RemindersUiState?> = combine(observeSettings(), observeToday(), device.status) { s,
+                                                                                                                   day,
+                                                                                                                   status
         ->
         val now = clock.instant()
         val next = ReminderPlanner.nextRegular(
@@ -375,10 +373,9 @@ class ReminderStyleViewModel @Inject constructor(
 ) : MviViewModel<StyleUiState?, StyleIntent, StyleEffect>() {
     private val askedOnce = MutableStateFlow(false)
 
-    override val state: StateFlow<StyleUiState?> = combine(observeSettings(), device.status, askedOnce) {
-            s,
-            status,
-            asked
+    override val state: StateFlow<StyleUiState?> = combine(observeSettings(), device.status, askedOnce) { s,
+                                                                                                          status,
+                                                                                                          asked
         ->
         StyleUiState(
             selected = s.alerts.style.toChoice(),

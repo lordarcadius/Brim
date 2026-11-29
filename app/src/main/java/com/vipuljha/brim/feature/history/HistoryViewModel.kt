@@ -16,10 +16,6 @@ import com.vipuljha.brim.model.Volume
 import com.vipuljha.brim.model.VolumeUnit
 import com.vipuljha.brim.ui.mvi.MviViewModel
 import dagger.hilt.android.lifecycle.HiltViewModel
-import java.time.Clock
-import java.time.LocalDate
-import java.time.LocalTime
-import javax.inject.Inject
 import kotlinx.collections.immutable.toImmutableList
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -28,6 +24,10 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import java.time.Clock
+import java.time.LocalDate
+import java.time.LocalTime
+import javax.inject.Inject
 
 sealed interface HistoryEffect {
     data class PickTime(val current: LocalTime) : HistoryEffect
@@ -56,11 +56,10 @@ class HistoryViewModel @Inject constructor(
         observeSettings(),
         currentDay.changes(),
         local
-    ) {
-            history,
-            settings,
-            today,
-            local
+    ) { history,
+        settings,
+        today,
+        local
         ->
         days = history
         val snooze = settings.alerts.defaultSnooze.toMinutes().toInt()

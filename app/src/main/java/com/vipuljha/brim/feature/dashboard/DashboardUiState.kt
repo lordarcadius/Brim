@@ -1,11 +1,11 @@
 package com.vipuljha.brim.feature.dashboard
 
 import androidx.compose.runtime.Immutable
-import java.time.LocalDate
-import java.time.YearMonth
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.persistentListOf
 import kotlinx.collections.immutable.toImmutableList
+import java.time.LocalDate
+import java.time.YearMonth
 
 enum class DashboardRange { Week, Month, AllTime }
 

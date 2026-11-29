@@ -63,25 +63,35 @@ import com.vipuljha.brim.ui.LocalSharedTransitionScope
 
 /** Where each destination's content comes from. The app passes real routes; tests can pass fakes. */
 interface BrimScreens {
-    @Composable fun Onboarding(onFinished: () -> Unit)
+    @Composable
+    fun Onboarding(onFinished: () -> Unit)
 
-    @Composable fun Home(navigator: Navigator)
+    @Composable
+    fun Home(navigator: Navigator)
 
-    @Composable fun Dashboard(navigator: Navigator)
+    @Composable
+    fun Dashboard(navigator: Navigator)
 
-    @Composable fun History(navigator: Navigator)
+    @Composable
+    fun History(navigator: Navigator)
 
-    @Composable fun Settings(navigator: Navigator)
+    @Composable
+    fun Settings(navigator: Navigator)
 
-    @Composable fun Reminders(navigator: Navigator)
+    @Composable
+    fun Reminders(navigator: Navigator)
 
-    @Composable fun ReminderStyle(navigator: Navigator)
+    @Composable
+    fun ReminderStyle(navigator: Navigator)
 
-    @Composable fun Reliability(navigator: Navigator)
+    @Composable
+    fun Reliability(navigator: Navigator)
 
-    @Composable fun Privacy(navigator: Navigator)
+    @Composable
+    fun Privacy(navigator: Navigator)
 
-    @Composable fun DesignLab(navigator: Navigator)
+    @Composable
+    fun DesignLab(navigator: Navigator)
 }
 
 class Navigator(private val backStack: NavBackStack<NavKey>) {
@@ -111,7 +121,9 @@ fun BrimApp(screens: BrimScreens, onboardingCompleted: Boolean = true) {
             else -> PaddingValues(bottom = TabBarClearance)
         }
         // The background and screens form the backdrop that the tab bar blurs.
-        BrimBackground(Modifier.fillMaxSize().backdropSource(backdrop)) {
+        BrimBackground(Modifier
+            .fillMaxSize()
+            .backdropSource(backdrop)) {
             CompositionLocalProvider(LocalNavigationPadding provides navPadding) {
                 BrimNavDisplay(backStack, navigator, screens, onboardingFinished = {
                     navigator.selectTab(TopLevelDestination.HOME)
@@ -151,7 +163,9 @@ fun BrimApp(screens: BrimScreens, onboardingCompleted: Boolean = true) {
                 items = items,
                 selectedIndex = currentTab?.ordinal ?: -1,
                 onSelect = { navigator.selectTab(TopLevelDestination.entries[it]) },
-                modifier = Modifier.windowInsetsPadding(WindowInsets.safeDrawing).padding(start = 16.dp)
+                modifier = Modifier
+                    .windowInsetsPadding(WindowInsets.safeDrawing)
+                    .padding(start = 16.dp)
             )
         }
     }

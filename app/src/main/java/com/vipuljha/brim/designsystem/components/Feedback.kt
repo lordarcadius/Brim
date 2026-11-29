@@ -106,7 +106,9 @@ fun UndoToast(message: String, actionLabel: String, onAction: () -> Unit, modifi
             message,
             BrimTheme.type.body.copy(fontWeight = androidx.compose.ui.text.font.FontWeight(550)),
             color = colors.onAccent,
-            modifier = Modifier.weight(1f).padding(start = 10.dp)
+            modifier = Modifier
+                .weight(1f)
+                .padding(start = 10.dp)
         )
         BrimTextButton(
             actionLabel,
@@ -127,7 +129,10 @@ fun Badge(text: String, modifier: Modifier = Modifier, tone: BadgeTone = BadgeTo
         BadgeTone.Good -> colors.good to colors.goodSoft
     }
     Row(
-        modifier.clip(BrimShapes.m).background(bg).padding(horizontal = 10.dp, vertical = 5.dp),
+        modifier
+            .clip(BrimShapes.m)
+            .background(bg)
+            .padding(horizontal = 10.dp, vertical = 5.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(4.dp)
     ) {
@@ -141,9 +146,13 @@ fun Badge(text: String, modifier: Modifier = Modifier, tone: BadgeTone = BadgeTo
 fun Callout(text: String, modifier: Modifier = Modifier, icon: ImageVector = BrimIcons.Info) {
     val colors = BrimTheme.colors
     Row(
-        modifier.fillMaxWidth().clip(
-            BrimShapes.l
-        ).background(colors.accentSoft).padding(horizontal = 14.dp, vertical = 12.dp),
+        modifier
+            .fillMaxWidth()
+            .clip(
+                BrimShapes.l
+            )
+            .background(colors.accentSoft)
+            .padding(horizontal = 14.dp, vertical = 12.dp),
         horizontalArrangement = Arrangement.spacedBy(10.dp)
     ) {
         BrimIcon(icon, null, size = 18.dp, tint = colors.accentText, modifier = Modifier.padding(top = 1.dp))
@@ -158,15 +167,19 @@ fun StreakDots(metDays: Int, modifier: Modifier = Modifier, days: Int = 7) {
     Row(modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(5.dp)) {
         repeat(days) { index ->
             Box(
-                Modifier.weight(1f).height(6.dp).clip(BrimShapes.full).background(
-                    if (index <
-                        metDays
-                    ) {
-                        colors.accent
-                    } else {
-                        colors.track
-                    }
-                )
+                Modifier
+                    .weight(1f)
+                    .height(6.dp)
+                    .clip(BrimShapes.full)
+                    .background(
+                        if (index <
+                            metDays
+                        ) {
+                            colors.accent
+                        } else {
+                            colors.track
+                        }
+                    )
             )
         }
     }
@@ -180,7 +193,10 @@ fun IconTile(
     tint: Color = BrimTheme.colors.accentText,
     background: Color = BrimTheme.colors.accentSoft
 ) {
-    Box(modifier.size(36.dp).clip(BrimShapes.m).background(background), contentAlignment = Alignment.Center) {
+    Box(modifier
+        .size(36.dp)
+        .clip(BrimShapes.m)
+        .background(background), contentAlignment = Alignment.Center) {
         BrimIcon(icon, contentDescription = null, size = 18.dp, tint = tint)
     }
 }

@@ -6,9 +6,9 @@ import android.content.Intent
 import com.vipuljha.brim.di.ApplicationScope
 import com.vipuljha.brim.domain.reminders.ReminderAction
 import dagger.hilt.android.AndroidEntryPoint
-import javax.inject.Inject
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
+import javax.inject.Inject
 
 /** Runs [block] off the main thread and keeps the receiver alive until it finishes (a few seconds at most). */
 private fun BroadcastReceiver.work(scope: CoroutineScope, block: suspend () -> Unit) {
@@ -25,9 +25,11 @@ private fun BroadcastReceiver.work(scope: CoroutineScope, block: suspend () -> U
 /** The single reminder alarm. It re-checks stored state rather than trusting its extras (PLAN §5.6). */
 @AndroidEntryPoint
 class ReminderAlarmReceiver : BroadcastReceiver() {
-    @Inject lateinit var coordinator: ReminderCoordinator
+    @Inject
+    lateinit var coordinator: ReminderCoordinator
 
-    @Inject @ApplicationScope
+    @Inject
+    @ApplicationScope
     lateinit var scope: CoroutineScope
 
     override fun onReceive(context: Context, intent: Intent) {
@@ -45,9 +47,11 @@ class ReminderAlarmReceiver : BroadcastReceiver() {
 /** Drank, Later and swipe-away from a notification, handled without opening the app. */
 @AndroidEntryPoint
 class ReminderActionReceiver : BroadcastReceiver() {
-    @Inject lateinit var coordinator: ReminderCoordinator
+    @Inject
+    lateinit var coordinator: ReminderCoordinator
 
-    @Inject @ApplicationScope
+    @Inject
+    @ApplicationScope
     lateinit var scope: CoroutineScope
 
     override fun onReceive(context: Context, intent: Intent) {
@@ -72,9 +76,11 @@ class ReminderActionReceiver : BroadcastReceiver() {
 /** Puts the alarm back after a reboot, an app update, or a clock or time-zone change. It never alerts directly. */
 @AndroidEntryPoint
 class RescheduleReceiver : BroadcastReceiver() {
-    @Inject lateinit var scheduler: AlarmScheduler
+    @Inject
+    lateinit var scheduler: AlarmScheduler
 
-    @Inject @ApplicationScope
+    @Inject
+    @ApplicationScope
     lateinit var scope: CoroutineScope
 
     override fun onReceive(context: Context, intent: Intent) {

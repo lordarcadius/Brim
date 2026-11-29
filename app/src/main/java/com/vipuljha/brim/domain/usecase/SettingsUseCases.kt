@@ -6,10 +6,10 @@ import com.vipuljha.brim.domain.SettingsRepository
 import com.vipuljha.brim.model.PauseState
 import com.vipuljha.brim.model.ReminderOutcome
 import com.vipuljha.brim.model.UserSettings
+import kotlinx.coroutines.flow.Flow
 import java.time.Clock
 import java.time.Instant
 import javax.inject.Inject
-import kotlinx.coroutines.flow.Flow
 
 class ObserveSettings @Inject constructor(private val settings: SettingsRepository) {
     operator fun invoke(): Flow<UserSettings> = settings.settings

@@ -9,9 +9,9 @@ import com.vipuljha.brim.domain.SettingsRepository
 import com.vipuljha.brim.domain.UserDataRepository
 import com.vipuljha.brim.model.BackupImportResult
 import com.vipuljha.brim.model.UserSettings
+import kotlinx.coroutines.flow.first
 import java.time.Clock
 import javax.inject.Inject
-import kotlinx.coroutines.flow.first
 
 class JsonUserDataRepository @Inject constructor(
     private val db: BrimDatabase,

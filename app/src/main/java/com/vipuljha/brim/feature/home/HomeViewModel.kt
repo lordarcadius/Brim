@@ -27,10 +27,6 @@ import com.vipuljha.brim.ui.TimelineItem
 import com.vipuljha.brim.ui.format.greetingFor
 import com.vipuljha.brim.ui.mvi.MviViewModel
 import dagger.hilt.android.lifecycle.HiltViewModel
-import java.time.Clock
-import java.time.Duration
-import java.time.Instant
-import javax.inject.Inject
 import kotlinx.collections.immutable.toImmutableList
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.delay
@@ -44,6 +40,10 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import java.time.Clock
+import java.time.Duration
+import java.time.Instant
+import javax.inject.Inject
 
 sealed interface HomeEffect {
     data class OpenSystemSettings(val issue: ReliabilityIssue) : HomeEffect
@@ -91,12 +91,11 @@ class HomeViewModel @Inject constructor(
         }
     }
 
-    override val state: StateFlow<HomeUiState?> = combine(today, settings, streak, device.status, local) {
-            day,
-            settings,
-            streak,
-            status,
-            local
+    override val state: StateFlow<HomeUiState?> = combine(today, settings, streak, device.status, local) { day,
+                                                                                                           settings,
+                                                                                                           streak,
+                                                                                                           status,
+                                                                                                           local
         ->
         Inputs(day, settings, streak, status, local)
     }.combine(minutes) { inputs, now -> inputs.toState(now) }

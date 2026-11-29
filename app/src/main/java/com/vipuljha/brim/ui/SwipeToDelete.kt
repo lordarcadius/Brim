@@ -31,8 +31,8 @@ import com.vipuljha.brim.designsystem.components.pressable
 import com.vipuljha.brim.designsystem.icons.BrimIcons
 import com.vipuljha.brim.designsystem.theme.BrimShapes
 import com.vipuljha.brim.designsystem.theme.BrimTheme
-import kotlin.math.roundToInt
 import kotlinx.coroutines.launch
+import kotlin.math.roundToInt
 
 /**
  * A row that slides left to reveal Delete; past 40% of its width a release deletes it (DESIGN.md §4.4, L2).
@@ -63,7 +63,9 @@ fun SwipeToDelete(
         }
     ) {
         val widthPx = constraints.maxWidth.toFloat()
-        Box(Modifier.matchParentSize().background(colors.dangerSolid)) {
+        Box(Modifier
+            .matchParentSize()
+            .background(colors.dangerSolid)) {
             Column(
                 Modifier
                     .align(Alignment.CenterEnd)

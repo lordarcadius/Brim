@@ -38,6 +38,7 @@ object ReminderChannels {
         val manager = context.getSystemService(NotificationManager::class.java) ?: return
         fun channel(id: String, name: Int, body: Int, importance: Int) =
             NotificationChannel(id, context.getString(name), importance).apply { description = context.getString(body) }
+
         val alarmId = alarmChannelId(alerts)
         val alarm = channel(
             alarmId,

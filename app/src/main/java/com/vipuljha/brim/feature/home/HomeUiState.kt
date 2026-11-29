@@ -3,10 +3,10 @@ package com.vipuljha.brim.feature.home
 import androidx.compose.runtime.Immutable
 import com.vipuljha.brim.ui.TimelineItem
 import com.vipuljha.brim.ui.format.Greeting
-import java.time.LocalDate
-import java.time.LocalTime
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.persistentListOf
+import java.time.LocalDate
+import java.time.LocalTime
 
 /** What can make reminders unreliable, in the order Home shows them (DESIGN.md §7). */
 enum class ReliabilityIssue { NotificationsOff, ChannelOff, ExactAlarmsOff, BatteryRestricted }

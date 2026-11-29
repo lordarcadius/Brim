@@ -49,8 +49,8 @@ import com.vipuljha.brim.designsystem.theme.BrimElevation
 import com.vipuljha.brim.designsystem.theme.BrimShapes
 import com.vipuljha.brim.designsystem.theme.BrimTheme
 import com.vipuljha.brim.designsystem.theme.brimShadow
-import kotlin.coroutines.cancellation.CancellationException
 import kotlinx.coroutines.launch
+import kotlin.coroutines.cancellation.CancellationException
 
 /**
  * A bottom sheet over a scrim (DESIGN.md §3.16, S1–S3). Show it by composing it; it animates in,
@@ -178,9 +178,13 @@ private fun SheetLayer(
                 verticalArrangement = Arrangement.spacedBy(16.dp)
             ) {
                 Box(
-                    Modifier.align(
-                        Alignment.CenterHorizontally
-                    ).size(width = 40.dp, height = 5.dp).clip(BrimShapes.full).background(colors.handle)
+                    Modifier
+                        .align(
+                            Alignment.CenterHorizontally
+                        )
+                        .size(width = 40.dp, height = 5.dp)
+                        .clip(BrimShapes.full)
+                        .background(colors.handle)
                 )
                 SheetHeader(title, subtitle, closeLabel, dismiss)
                 content(dismiss)
@@ -210,7 +214,9 @@ fun SheetPreviewFrame(
     content: @Composable ColumnScope.() -> Unit
 ) {
     val colors = BrimTheme.colors
-    Box(modifier.fillMaxSize().background(colors.scrim)) {
+    Box(modifier
+        .fillMaxSize()
+        .background(colors.scrim)) {
         Column(
             Modifier
                 .align(Alignment.BottomCenter)
@@ -224,9 +230,14 @@ fun SheetPreviewFrame(
             verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
             Box(
-                Modifier.align(
-                    Alignment.CenterHorizontally
-                ).height(5.dp).size(width = 40.dp, height = 5.dp).clip(BrimShapes.full).background(colors.handle)
+                Modifier
+                    .align(
+                        Alignment.CenterHorizontally
+                    )
+                    .height(5.dp)
+                    .size(width = 40.dp, height = 5.dp)
+                    .clip(BrimShapes.full)
+                    .background(colors.handle)
             )
             SheetHeader(title, subtitle, closeLabel, {})
             content()

@@ -50,7 +50,6 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.vipuljha.brim.R
@@ -109,7 +108,9 @@ private fun CompactHome(state: HomeUiState, onIntent: (HomeIntent) -> Unit) {
     ScreenColumn {
         HomeHeader(state)
         BannerSlot(state.banner, onIntent)
-        HeroCard(state, Modifier.fillMaxWidth().height(heroHeight))
+        HeroCard(state, Modifier
+            .fillMaxWidth()
+            .height(heroHeight))
         StatsOrGoal(state, onIntent)
         Actions(state, onIntent)
     }
@@ -121,8 +122,12 @@ private fun MediumHome(state: HomeUiState, onIntent: (HomeIntent) -> Unit) {
         HomeHeader(state)
         BannerSlot(state.banner, onIntent)
         Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
-            HeroCard(state, Modifier.weight(1.1f).height(440.dp))
-            Column(Modifier.weight(0.9f).height(440.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            HeroCard(state, Modifier
+                .weight(1.1f)
+                .height(440.dp))
+            Column(Modifier
+                .weight(0.9f)
+                .height(440.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 StatsOrGoal(state, onIntent, stacked = true)
                 Spacer(Modifier.weight(1f))
                 Actions(state, onIntent, quickColumns = 2)
@@ -138,13 +143,19 @@ private fun ExpandedHome(state: HomeUiState, onIntent: (HomeIntent) -> Unit) {
         HomeHeader(state)
         BannerSlot(state.banner, onIntent)
         Row(horizontalArrangement = Arrangement.spacedBy(20.dp)) {
-            HeroCard(state, Modifier.weight(1.2f).height(620.dp))
-            Column(Modifier.weight(1f).height(620.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            HeroCard(state, Modifier
+                .weight(1.2f)
+                .height(620.dp))
+            Column(Modifier
+                .weight(1f)
+                .height(620.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 StatsOrGoal(state, onIntent, stacked = true)
                 Spacer(Modifier.weight(1f))
                 Actions(state, onIntent, quickColumns = 2)
             }
-            TodayCard(state, onIntent, maxRows = 9, modifier = Modifier.weight(1f).height(620.dp))
+            TodayCard(state, onIntent, maxRows = 9, modifier = Modifier
+                .weight(1f)
+                .height(620.dp))
         }
     }
 }
@@ -235,7 +246,10 @@ private fun HeroCard(state: HomeUiState, modifier: Modifier) {
         val toGoOnWater = water.covers(53.dp)
         val goalOnWater = water.covers(29.dp)
         Row(
-            Modifier.fillMaxWidth().padding(start = 22.dp, end = 22.dp, top = 20.dp).clearAndSetSemantics {},
+            Modifier
+                .fillMaxWidth()
+                .padding(start = 22.dp, end = 22.dp, top = 20.dp)
+                .clearAndSetSemantics {},
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.Top
         ) {
@@ -264,10 +278,13 @@ private fun HeroCard(state: HomeUiState, modifier: Modifier) {
             label = "bottomInk"
         )
         Column(
-            Modifier.align(
-                Alignment.BottomStart
-            ).padding(start = 22.dp, end = 22.dp, bottom = 20.dp).clearAndSetSemantics {
-            },
+            Modifier
+                .align(
+                    Alignment.BottomStart
+                )
+                .padding(start = 22.dp, end = 22.dp, bottom = 20.dp)
+                .clearAndSetSemantics {
+                },
             verticalArrangement = Arrangement.spacedBy(2.dp)
         ) {
             BrimText(
@@ -328,9 +345,11 @@ private fun BoxScope.SplashChip(state: HomeUiState) {
             val surface = surfaceY(state.level, maxHeight.value, WATER_TEXT_ZONE_DP)
             AnimatedVisibility(
                 visible = state.undoMl != null,
-                modifier = Modifier.align(
-                    Alignment.TopEnd
-                ).padding(end = 22.dp, top = (surface - 40f).coerceAtLeast(56f).dp),
+                modifier = Modifier
+                    .align(
+                        Alignment.TopEnd
+                    )
+                    .padding(end = 22.dp, top = (surface - 40f).coerceAtLeast(56f).dp),
                 enter =
                     scaleIn(BrimTheme.motion.pop.spec(), initialScale = 0.6f) +
                         fadeIn(BrimTheme.motion.effectsFast.spec()),
@@ -392,8 +411,12 @@ private fun StatTiles(state: HomeUiState, onIntent: (HomeIntent) -> Unit, stacke
         }
     } else {
         Row(Modifier.height(IntrinsicSize.Max), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            NextTile(state, onIntent, Modifier.weight(1f).fillMaxHeight())
-            StreakTile(state, Modifier.weight(1f).fillMaxHeight())
+            NextTile(state, onIntent, Modifier
+                .weight(1f)
+                .fillMaxHeight())
+            StreakTile(state, Modifier
+                .weight(1f)
+                .fillMaxHeight())
         }
     }
 }
@@ -483,7 +506,11 @@ private fun GoalCard(state: HomeUiState, onIntent: (HomeIntent) -> Unit) {
     GlassCard(shape = BrimShapes.cardS, padding = PaddingValues(16.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
             Box(
-                Modifier.width(44.dp).height(44.dp).clip(BrimShapes.full).background(colors.goodSolid),
+                Modifier
+                    .width(44.dp)
+                    .height(44.dp)
+                    .clip(BrimShapes.full)
+                    .background(colors.goodSolid),
                 contentAlignment = Alignment.Center
             ) {
                 BrimIcon(BrimIcons.Check, null, size = 22.dp, tint = colors.onAccent)
@@ -537,7 +564,9 @@ private fun TodayCard(state: HomeUiState, onIntent: (HomeIntent) -> Unit, maxRow
     val colors = BrimTheme.colors
     GlassCard(modifier, shape = BrimShapes.card, padding = PaddingValues(0.dp)) {
         Row(
-            Modifier.fillMaxWidth().padding(start = 16.dp, end = 4.dp, top = 12.dp, bottom = 8.dp),
+            Modifier
+                .fillMaxWidth()
+                .padding(start = 16.dp, end = 4.dp, top = 12.dp, bottom = 8.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(1.dp)) {
@@ -572,9 +601,13 @@ private fun UndoArea(state: HomeUiState, onIntent: (HomeIntent) -> Unit, modifie
     val nav = LocalNavigationPadding.current
     AnimatedVisibility(
         visible = state.undoMl != null,
-        modifier = modifier.padding(
-            nav
-        ).padding(horizontal = 20.dp, vertical = 16.dp).widthIn(max = 560.dp).fillMaxWidth(),
+        modifier = modifier
+            .padding(
+                nav
+            )
+            .padding(horizontal = 20.dp, vertical = 16.dp)
+            .widthIn(max = 560.dp)
+            .fillMaxWidth(),
         enter = slideInVertically(BrimTheme.motion.spatial.spec()) { it / 3 } + fadeIn(BrimTheme.motion.effects.spec()),
         exit = slideOutVertically(BrimTheme.motion.spatial.spec()) { it / 3 } + fadeOut(BrimTheme.motion.effects.spec())
     ) {

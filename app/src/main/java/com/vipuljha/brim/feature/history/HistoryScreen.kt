@@ -36,7 +36,6 @@ import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.clipPath
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
@@ -89,9 +88,14 @@ fun HistoryScreen(state: HistoryUiState, onIntent: (HistoryIntent) -> Unit, modi
         val nav = LocalNavigationPadding.current
         AnimatedVisibility(
             visible = state.undoMl != null,
-            modifier = Modifier.align(
-                Alignment.BottomCenter
-            ).padding(nav).padding(20.dp).widthIn(max = 560.dp).fillMaxWidth(),
+            modifier = Modifier
+                .align(
+                    Alignment.BottomCenter
+                )
+                .padding(nav)
+                .padding(20.dp)
+                .widthIn(max = 560.dp)
+                .fillMaxWidth(),
             enter =
                 slideInVertically(BrimTheme.motion.spatial.spec()) { it / 3 } + fadeIn(BrimTheme.motion.effects.spec()),
             exit =
@@ -181,7 +185,9 @@ private fun EmptyHistory(state: HistoryUiState, onIntent: (HistoryIntent) -> Uni
     ScreenColumn {
         ScreenTitle(stringResource(R.string.history_title))
         Column(
-            Modifier.fillMaxWidth().padding(top = 80.dp, start = 24.dp, end = 24.dp),
+            Modifier
+                .fillMaxWidth()
+                .padding(top = 80.dp, start = 24.dp, end = 24.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(14.dp)
         ) {
@@ -253,7 +259,9 @@ private fun EmptyGlass() {
 
 @Composable
 private fun EditPanel(state: HistoryUiState, onIntent: (HistoryIntent) -> Unit, modifier: Modifier) {
-    Box(modifier.fillMaxSize().padding(top = 56.dp, end = 32.dp, bottom = 24.dp)) {
+    Box(modifier
+        .fillMaxSize()
+        .padding(top = 56.dp, end = 32.dp, bottom = 24.dp)) {
         val edit = state.edit
         if (edit == null) {
             BrimText(
@@ -322,9 +330,16 @@ fun ColumnScope.EditDrinkContent(
         decreaseLabel = stringResource(R.string.amount_less, step),
         increaseLabel = stringResource(R.string.amount_more, step)
     )
-    Column(Modifier.clip(BrimShapes.row).background(colors.surface).border(1.dp, colors.line, BrimShapes.row)) {
+    Column(Modifier
+        .clip(BrimShapes.row)
+        .background(colors.surface)
+        .border(1.dp, colors.line, BrimShapes.row)) {
         ValueRow(stringResource(R.string.edit_time), timeText(edit.time)) { onIntent(HistoryIntent.PickTime) }
-        Box(Modifier.padding(horizontal = 16.dp).fillMaxWidth().height(1.dp).background(colors.divider))
+        Box(Modifier
+            .padding(horizontal = 16.dp)
+            .fillMaxWidth()
+            .height(1.dp)
+            .background(colors.divider))
         ValueRow(stringResource(R.string.edit_day), dayLabel(edit.date, today)) { onIntent(HistoryIntent.PickDay) }
     }
     if (sideBySideButtons) {

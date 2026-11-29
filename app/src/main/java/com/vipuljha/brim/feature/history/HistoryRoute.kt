@@ -23,9 +23,9 @@ import com.vipuljha.brim.designsystem.rememberHaptics
 import com.vipuljha.brim.ui.TimePickerContent
 import com.vipuljha.brim.ui.mvi.CollectEffects
 import com.vipuljha.brim.ui.shortDateText
+import kotlinx.coroutines.delay
 import java.time.LocalDate
 import java.time.LocalTime
-import kotlinx.coroutines.delay
 
 @Composable
 fun HistoryRoute(viewModel: HistoryViewModel = hiltViewModel()) {

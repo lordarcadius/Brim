@@ -88,7 +88,11 @@ fun SettingRow(
 
 @Composable
 fun RowDivider(modifier: Modifier = Modifier, inset: Int = 0) {
-    Box(modifier.padding(start = inset.dp).fillMaxWidth().height(1.dp).background(BrimTheme.colors.divider))
+    Box(modifier
+        .padding(start = inset.dp)
+        .fillMaxWidth()
+        .height(1.dp)
+        .background(BrimTheme.colors.divider))
 }
 
 /** Settings group header ("Reminders", "Your data"). */
@@ -98,9 +102,11 @@ fun SectionHeader(text: String, modifier: Modifier = Modifier) {
         text,
         BrimTheme.type.section,
         color = BrimTheme.colors.ink2,
-        modifier = modifier.padding(start = 4.dp).semantics {
-            heading()
-        }
+        modifier = modifier
+            .padding(start = 4.dp)
+            .semantics {
+                heading()
+            }
     )
 }
 
@@ -192,9 +198,12 @@ fun Tag(text: String, modifier: Modifier = Modifier) {
         text,
         BrimTheme.type.tag,
         color = BrimTheme.colors.accentText,
-        modifier = modifier.clip(
-            BrimShapes.s
-        ).background(BrimTheme.colors.accentSoft).padding(horizontal = 8.dp, vertical = 3.dp)
+        modifier = modifier
+            .clip(
+                BrimShapes.s
+            )
+            .background(BrimTheme.colors.accentSoft)
+            .padding(horizontal = 8.dp, vertical = 3.dp)
     )
 }
 

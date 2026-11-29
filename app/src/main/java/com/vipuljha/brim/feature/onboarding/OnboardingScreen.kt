@@ -186,7 +186,9 @@ private fun Welcome(onIntent: (OnboardingIntent) -> Unit) {
             )
         }
     ) {
-        GlassBox(Modifier.fillMaxWidth().height(250.dp), shape = BrimShapes.hero) {
+        GlassBox(Modifier
+            .fillMaxWidth()
+            .height(250.dp), shape = BrimShapes.hero) {
             WaterLayers(level = 0.62f, textZone = 40.dp, deepBand = 0.dp)
         }
         Title(stringResource(R.string.onb_welcome_title), stringResource(R.string.onb_welcome_body))
@@ -245,7 +247,9 @@ private fun Goal(state: OnboardingUiState, onIntent: (OnboardingIntent) -> Unit)
                 BrimTheme.type.caption.copy(fontWeight = FontWeight.Normal),
                 color = BrimTheme.colors.ink2,
                 textAlign = TextAlign.Center,
-                modifier = Modifier.fillMaxWidth().padding(top = 8.dp)
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(top = 8.dp)
             )
         }
         GlassCard(shape = BrimShapes.cardL, padding = PaddingValues(18.dp)) {
@@ -266,7 +270,9 @@ private fun Goal(state: OnboardingUiState, onIntent: (OnboardingIntent) -> Unit)
             BrimText(
                 stringResource(R.string.onb_units),
                 BrimTheme.type.bodyStrong,
-                modifier = Modifier.weight(1f).padding(start = 4.dp)
+                modifier = Modifier
+                    .weight(1f)
+                    .padding(start = 4.dp)
             )
             SegmentedControl(
                 options = listOf(
@@ -315,7 +321,9 @@ private fun Reminders(state: OnboardingUiState, onIntent: (OnboardingIntent) -> 
                 reminderSummary(state.wake, state.bed, state.intervalMinutes),
                 BrimTheme.type.callout,
                 color = BrimTheme.colors.ink2,
-                modifier = Modifier.padding(horizontal = 4.dp).animateContentSize()
+                modifier = Modifier
+                    .padding(horizontal = 4.dp)
+                    .animateContentSize()
             )
         }
         Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -415,7 +423,10 @@ private fun Permissions(state: OnboardingUiState, onIntent: (OnboardingIntent) -
 
 @Composable
 private fun Divider() {
-    Box(Modifier.fillMaxWidth().height(1.dp).background(BrimTheme.colors.divider))
+    Box(Modifier
+        .fillMaxWidth()
+        .height(1.dp)
+        .background(BrimTheme.colors.divider))
 }
 
 @Composable
@@ -430,7 +441,9 @@ private fun PermissionRow(
 ) {
     val colors = BrimTheme.colors
     Row(
-        Modifier.fillMaxWidth().padding(vertical = 12.dp),
+        Modifier
+            .fillMaxWidth()
+            .padding(vertical = 12.dp),
         horizontalArrangement = Arrangement.spacedBy(12.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {

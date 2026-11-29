@@ -149,8 +149,14 @@ fun TimelineRow(
 
 @Composable
 fun TimelineDivider() {
-    Box(Modifier.fillMaxWidth().background(BrimTheme.colors.rowBg).padding(horizontal = 16.dp)) {
-        Box(Modifier.fillMaxWidth().heightIn(min = 1.dp, max = 1.dp).background(BrimTheme.colors.divider))
+    Box(Modifier
+        .fillMaxWidth()
+        .background(BrimTheme.colors.rowBg)
+        .padding(horizontal = 16.dp)) {
+        Box(Modifier
+            .fillMaxWidth()
+            .heightIn(min = 1.dp, max = 1.dp)
+            .background(BrimTheme.colors.divider))
     }
 }
 

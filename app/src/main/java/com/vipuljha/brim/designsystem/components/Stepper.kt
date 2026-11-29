@@ -104,9 +104,13 @@ private fun RepeatButton(icon: ImageVector, label: String, enabled: Boolean, siz
         contentAlignment = Alignment.Center
     ) {
         Box(
-            Modifier.size(
-                size
-            ).alpha(if (enabled) 1f else 0.35f).clip(BrimShapes.full).background(BrimTheme.colors.edge),
+            Modifier
+                .size(
+                    size
+                )
+                .alpha(if (enabled) 1f else 0.35f)
+                .clip(BrimShapes.full)
+                .background(BrimTheme.colors.edge),
             contentAlignment = Alignment.Center
         ) {
             BrimIcon(icon, contentDescription = null, size = 22.dp)

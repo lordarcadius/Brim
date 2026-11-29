@@ -6,18 +6,21 @@ import com.vipuljha.brim.domain.SettingsRepository
 import com.vipuljha.brim.reminders.AlarmScheduler
 import com.vipuljha.brim.reminders.ReminderChannels
 import dagger.hilt.android.HiltAndroidApp
-import javax.inject.Inject
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
+import javax.inject.Inject
 
 @HiltAndroidApp
 class BrimApplication : Application() {
-    @Inject lateinit var settings: SettingsRepository
+    @Inject
+    lateinit var settings: SettingsRepository
 
-    @Inject lateinit var scheduler: AlarmScheduler
+    @Inject
+    lateinit var scheduler: AlarmScheduler
 
-    @Inject @ApplicationScope
+    @Inject
+    @ApplicationScope
     lateinit var scope: CoroutineScope
 
     override fun onCreate() {

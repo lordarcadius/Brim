@@ -28,10 +28,10 @@ import com.vipuljha.brim.ui.TimePickerContent
 import com.vipuljha.brim.ui.mvi.CollectEffects
 import com.vipuljha.brim.ui.mvi.OnResume
 import com.vipuljha.brim.ui.rememberPermissionReturn
+import kotlinx.coroutines.delay
 import java.time.LocalDate
 import java.time.LocalTime
 import java.time.ZoneId
-import kotlinx.coroutines.delay
 
 @Composable
 fun HomeRoute(onOpenReminders: () -> Unit, onOpenHistory: () -> Unit, viewModel: HomeViewModel = hiltViewModel()) {

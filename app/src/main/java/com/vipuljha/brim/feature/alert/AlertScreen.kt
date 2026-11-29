@@ -20,8 +20,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.rememberScrollState
@@ -33,7 +31,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
@@ -129,7 +126,9 @@ fun AlertScreen(state: AlertUiState, onIntent: (AlertIntent) -> Unit, modifier: 
                 volumeText(state.glassMl, state.ounces),
                 BrimTheme.type.title1,
                 color = colors.onAccent,
-                modifier = Modifier.align(Alignment.Center).padding(top = 60.dp)
+                modifier = Modifier
+                    .align(Alignment.Center)
+                    .padding(top = 60.dp)
             )
         }
         Spacer(Modifier.height(32.dp))
@@ -150,9 +149,13 @@ fun AlertScreen(state: AlertUiState, onIntent: (AlertIntent) -> Unit, modifier: 
             color = colors.ink2,
             textAlign = TextAlign.Center
         )
-        Spacer(Modifier.weight(1f).heightIn(min = 32.dp))
+        Spacer(Modifier
+            .weight(1f)
+            .heightIn(min = 32.dp))
         Column(
-            Modifier.widthIn(max = 480.dp).fillMaxWidth(),
+            Modifier
+                .widthIn(max = 480.dp)
+                .fillMaxWidth(),
             verticalArrangement = Arrangement.spacedBy(12.dp),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {

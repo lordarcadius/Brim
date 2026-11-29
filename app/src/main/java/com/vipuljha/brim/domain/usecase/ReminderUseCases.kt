@@ -9,11 +9,11 @@ import com.vipuljha.brim.model.IntakeEntry
 import com.vipuljha.brim.model.IntakeSource
 import com.vipuljha.brim.model.ReminderEvent
 import com.vipuljha.brim.model.ReminderOutcome
+import kotlinx.coroutines.flow.first
 import java.time.Clock
 import java.time.Duration
 import java.time.Instant
 import javax.inject.Inject
-import kotlinx.coroutines.flow.first
 
 /**
  * Records the answer to an open reminder, then recomputes the alarm.

@@ -55,8 +55,8 @@ import com.vipuljha.brim.designsystem.theme.BrimShapes
 import com.vipuljha.brim.designsystem.theme.BrimTheme
 import com.vipuljha.brim.designsystem.theme.brimShadow
 import com.vipuljha.brim.designsystem.theme.tabular
-import kotlin.math.abs
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlin.math.abs
 
 /** 50–1,000 ml slider snapping to 50 ml (DESIGN.md §3.9). */
 @Composable
@@ -106,14 +106,24 @@ fun AmountSlider(
         ) {
             val fraction = (value - min).toFloat() / (max - min)
             Box(
-                Modifier.align(
-                    Alignment.CenterStart
-                ).fillMaxWidth().height(6.dp).clip(BrimShapes.full).background(colors.track)
+                Modifier
+                    .align(
+                        Alignment.CenterStart
+                    )
+                    .fillMaxWidth()
+                    .height(6.dp)
+                    .clip(BrimShapes.full)
+                    .background(colors.track)
             )
             Box(
-                Modifier.align(
-                    Alignment.CenterStart
-                ).fillMaxWidth(fraction).height(6.dp).clip(BrimShapes.full).background(colors.accent)
+                Modifier
+                    .align(
+                        Alignment.CenterStart
+                    )
+                    .fillMaxWidth(fraction)
+                    .height(6.dp)
+                    .clip(BrimShapes.full)
+                    .background(colors.accent)
             )
             Box(
                 Modifier
@@ -172,13 +182,19 @@ fun TimeRangeBar(
             }
             if (nowMinute != null) {
                 Box(
-                    Modifier.offset(
-                        x = maxWidth * (nowMinute / 1440f) - 1.dp
-                    ).width(2.dp).fillMaxHeight().background(colors.ink)
+                    Modifier
+                        .offset(
+                            x = maxWidth * (nowMinute / 1440f) - 1.dp
+                        )
+                        .width(2.dp)
+                        .fillMaxHeight()
+                        .background(colors.ink)
                 )
             }
         }
-        Row(Modifier.fillMaxWidth().clearAndSetSemantics {}, horizontalArrangement = Arrangement.SpaceBetween) {
+        Row(Modifier
+            .fillMaxWidth()
+            .clearAndSetSemantics {}, horizontalArrangement = Arrangement.SpaceBetween) {
             hourLabels.forEach { BrimText(it, BrimTheme.type.tag, color = colors.ink2) }
         }
     }
@@ -337,7 +353,9 @@ private fun Wheel(
     ) {
         items(values.size) { index ->
             val distance = abs(index - center)
-            Box(Modifier.height(WHEEL_ITEM).fillMaxWidth(), contentAlignment = Alignment.Center) {
+            Box(Modifier
+                .height(WHEEL_ITEM)
+                .fillMaxWidth(), contentAlignment = Alignment.Center) {
                 BrimText(
                     values[index],
                     BrimTheme.type.title3.tabular().copy(

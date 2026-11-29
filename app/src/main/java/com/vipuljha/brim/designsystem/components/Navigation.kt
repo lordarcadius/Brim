@@ -80,11 +80,15 @@ fun TabBar(
                     .background(colors.accentSoft)
             )
         }
-        Row(Modifier.fillMaxSize().selectableGroup()) {
+        Row(Modifier
+            .fillMaxSize()
+            .selectableGroup()) {
             items.forEachIndexed { index, item ->
                 NavButton(item, index == selectedIndex, hideLabels, {
                     onSelect(index)
-                }, Modifier.weight(1f).fillMaxHeight())
+                }, Modifier
+                    .weight(1f)
+                    .fillMaxHeight())
             }
         }
     }
@@ -117,7 +121,11 @@ fun NavRail(items: List<NavItem>, selectedIndex: Int, onSelect: (Int) -> Unit, m
                 selected,
                 hideLabel = false,
                 onClick = { onSelect(index) },
-                modifier = Modifier.fillMaxWidth().height(68.dp).clip(BrimShapes.full).background(fill)
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(68.dp)
+                    .clip(BrimShapes.full)
+                    .background(fill)
             )
         }
     }

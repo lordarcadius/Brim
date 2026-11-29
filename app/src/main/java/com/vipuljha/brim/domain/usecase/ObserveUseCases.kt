@@ -11,11 +11,11 @@ import com.vipuljha.brim.model.DateRange
 import com.vipuljha.brim.model.DayProgress
 import com.vipuljha.brim.model.DaySummary
 import com.vipuljha.brim.model.sum
-import javax.inject.Inject
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.flatMapLatest
+import javax.inject.Inject
 
 /** Today's drinks, reminders, total and goal; moves on to the new day at midnight. */
 class ObserveToday @Inject constructor(
@@ -41,10 +41,9 @@ class ObserveHistory @Inject constructor(
     private val goals: GoalRepository
 ) {
     operator fun invoke(): Flow<List<DaySummary>> =
-        combine(intake.observeAllEntries(), events.observeAllEvents(), goals.observeChanges()) {
-                entries,
-                all,
-                changes
+        combine(intake.observeAllEntries(), events.observeAllEvents(), goals.observeChanges()) { entries,
+                                                                                                 all,
+                                                                                                 changes
             ->
             val timeline = GoalTimeline(changes)
             val entriesByDay = entries.groupBy { it.localDate }

@@ -65,9 +65,11 @@ fun RemindersScreen(state: RemindersUiState, onIntent: (RemindersIntent) -> Unit
 
         GlassCard(shape = BrimShapes.cardL, padding = PaddingValues(18.dp)) {
             Row(
-                Modifier.fillMaxWidth().pressable({
-                    onIntent(RemindersIntent.SetOn(!state.on))
-                }, BrimShapes.row, pressedScale = 0.99f),
+                Modifier
+                    .fillMaxWidth()
+                    .pressable({
+                        onIntent(RemindersIntent.SetOn(!state.on))
+                    }, BrimShapes.row, pressedScale = 0.99f),
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
@@ -97,7 +99,9 @@ fun RemindersScreen(state: RemindersUiState, onIntent: (RemindersIntent) -> Unit
                 reminderSummary(state.start, state.end, state.intervalMinutes),
                 BrimTheme.type.callout,
                 color = colors.ink2,
-                modifier = Modifier.padding(top = 10.dp, bottom = 12.dp).animateContentSize()
+                modifier = Modifier
+                    .padding(top = 10.dp, bottom = 12.dp)
+                    .animateContentSize()
             )
             if (state.on) {
                 if (state.paused != null) {
@@ -411,7 +415,7 @@ fun ReliabilityScreen(state: ReliabilityUiState, onIntent: (ReliabilityIntent) -
                         if (problems.isEmpty()) {
                             stringResource(R.string.rel_all_set)
                         } else {
-                            androidx.compose.ui.res.pluralStringResource(
+                            pluralStringResource(
                                 R.plurals.rel_things,
                                 problems.size,
                                 problems.size

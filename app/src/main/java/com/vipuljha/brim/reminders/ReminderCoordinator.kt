@@ -22,14 +22,14 @@ import com.vipuljha.brim.model.VolumeUnit
 import com.vipuljha.brim.ui.format.formatAmount
 import com.vipuljha.brim.ui.format.formatTime
 import dagger.hilt.android.qualifiers.ApplicationContext
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.first
 import java.time.Clock
 import java.time.Duration
 import java.time.Instant
 import java.util.Locale
 import javax.inject.Inject
 import javax.inject.Singleton
-import kotlinx.coroutines.delay
-import kotlinx.coroutines.flow.first
 
 /**
  * Carries out what the reminder engine decides: raises reminders, re-alerts, closes them,
@@ -196,7 +196,7 @@ class ReminderCoordinator @Inject constructor(
         notifications.cancel()
     }
 
-/**
+    /**
      * Notifications step up to full screen, and only with the permission (PLAN D-42). Escalation never
      * turns a reminder into the ringing Alarm style: that one is only ever chosen on purpose.
      */

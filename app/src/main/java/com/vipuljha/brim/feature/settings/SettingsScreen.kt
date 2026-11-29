@@ -116,7 +116,9 @@ fun SettingsScreen(state: SettingsUiState, onIntent: (SettingsIntent) -> Unit, m
                     ),
                     selected = state.ounces,
                     onSelect = { onIntent(SettingsIntent.SetOunces(it)) },
-                    modifier = Modifier.padding(start = 8.dp).fillMaxWidth(0.55f),
+                    modifier = Modifier
+                        .padding(start = 8.dp)
+                        .fillMaxWidth(0.55f),
                     segmentHeight = 36.dp
                 )
             })

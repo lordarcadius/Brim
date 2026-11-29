@@ -12,8 +12,6 @@ import com.vipuljha.brim.domain.reminders.ReminderResponder
 import com.vipuljha.brim.model.AlertStyle
 import com.vipuljha.brim.model.VolumeUnit
 import dagger.hilt.android.lifecycle.HiltViewModel
-import java.time.Clock
-import javax.inject.Inject
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -22,6 +20,8 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import java.time.Clock
+import javax.inject.Inject
 
 @HiltViewModel
 class AlertViewModel @Inject constructor(

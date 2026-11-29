@@ -7,12 +7,12 @@ import com.vipuljha.brim.model.PauseState
 import com.vipuljha.brim.model.ReminderSchedule
 import com.vipuljha.brim.model.UserSettings
 import com.vipuljha.brim.model.Volume
+import kotlinx.serialization.Serializable
 import java.time.DayOfWeek
 import java.time.Duration
 import java.time.Instant
 import java.time.LocalDate
 import java.time.LocalTime
-import kotlinx.serialization.Serializable
 
 private val defaults = UserSettings()
 

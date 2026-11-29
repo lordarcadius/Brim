@@ -384,7 +384,9 @@ private fun Tiles(wide: Boolean, tiles: List<Tile>) {
             Row(Modifier.height(IntrinsicSize.Max), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 row.forEach { tile ->
                     GlassCard(
-                        Modifier.weight(1f).fillMaxHeight(),
+                        Modifier
+                            .weight(1f)
+                            .fillMaxHeight(),
                         shape = BrimShapes.cardS,
                         shadow = false,
                         padding = PaddingValues(horizontal = 16.dp, vertical = 14.dp)
@@ -508,7 +510,7 @@ private fun heatCells(month: MonthStats, ounces: Boolean): List<HeatCell> {
             isFuture = future,
             description = when {
                 future -> stringResource(R.string.dash_cell_upcoming, label)
-                met -> stringResource(R.string.dash_cell_met, label, volumeText(total ?: 0, ounces))
+                met -> stringResource(R.string.dash_cell_met, label, volumeText(total, ounces))
                 else -> stringResource(R.string.dash_cell, label, volumeText(total ?: 0, ounces))
             }
         )
@@ -622,8 +624,13 @@ private fun AllTimeContent(
         BrimText(stringResource(R.string.dash_daily_goal), BrimTheme.type.option)
         Spacer(Modifier.height(8.dp))
         all.goals.forEachIndexed { index, goal ->
-            if (index > 0) Box(Modifier.fillMaxWidth().height(1.dp).background(BrimTheme.colors.divider))
-            Row(Modifier.fillMaxWidth().height(44.dp), verticalAlignment = Alignment.CenterVertically) {
+            if (index > 0) Box(Modifier
+                .fillMaxWidth()
+                .height(1.dp)
+                .background(BrimTheme.colors.divider))
+            Row(Modifier
+                .fillMaxWidth()
+                .height(44.dp), verticalAlignment = Alignment.CenterVertically) {
                 BrimText(
                     volumeText(goal.goalMl, state.ounces),
                     if (index == 0) BrimTheme.type.bodyStrong else BrimTheme.type.body,
