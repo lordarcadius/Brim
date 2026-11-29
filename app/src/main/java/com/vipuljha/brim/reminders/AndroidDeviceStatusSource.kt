@@ -50,8 +50,3 @@ class AndroidDeviceStatusSource @Inject constructor(@param:ApplicationContext pr
         )
     }
 }
-
-/** Notification channel ids (PLAN §5.6). Created in Phase 3; listed here so status checks find them. */
-object ReminderChannels {
-    const val PREFIX = "reminder_"
-}

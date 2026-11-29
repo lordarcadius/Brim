@@ -70,13 +70,15 @@ import kotlin.math.roundToInt
 import kotlinx.coroutines.launch
 
 /** Plays every key animation on demand, with live spring controls (DESIGN.md §4.6). */
-class DesignLabPanel @Inject constructor() : DebugPanel {
+class DesignLabPanel @Inject constructor(private val coordinator: com.vipuljha.brim.reminders.ReminderCoordinator) :
+    DebugPanel {
     @Composable
-    override fun Content(onBack: () -> Unit) = DesignLab(onBack)
+    override fun Content(onBack: () -> Unit) = DesignLab(onBack, onFireReminder = { coordinator.fireNow() })
 }
 
 @Composable
-private fun DesignLab(onBack: () -> Unit) {
+private fun DesignLab(onBack: () -> Unit, onFireReminder: suspend () -> Unit) {
+    val scope = rememberCoroutineScope()
     var motion by remember { mutableStateOf(BrimMotion()) }
     var dark by remember { mutableStateOf(false) }
     var reduced by remember { mutableStateOf(false) }
@@ -89,6 +91,7 @@ private fun DesignLab(onBack: () -> Unit) {
                     onBack,
                     subtitle = "Play each animation and tune the springs. Debug builds only."
                 )
+                PrimaryButton("Fire a reminder now", { scope.launch { onFireReminder() } }, Modifier.fillMaxWidth())
                 GlassCard {
                     SwitchRow("Dark", dark, { dark = it })
                     SwitchRow("Reduced motion", reduced, { reduced = it })

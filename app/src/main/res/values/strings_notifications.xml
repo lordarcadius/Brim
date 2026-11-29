@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="channel_heads_up">Reminders</string>
+    <string name="channel_heads_up_body">A banner with Drank and Later.</string>
+    <string name="channel_sticky">Reminders that stay</string>
+    <string name="channel_sticky_body">Stays in your notifications until you answer.</string>
+    <string name="channel_sticky_heads_up">Reminders that nudge</string>
+    <string name="channel_sticky_heads_up_body">Stays, and pops up again until you answer.</string>
+    <string name="channel_full_screen">Full-screen reminders</string>
+    <string name="channel_full_screen_body">Opens over the lock screen.</string>
+    <string name="channel_alarm">Alarm reminders</string>
+    <string name="channel_alarm_body">Rings with your alarm sound until you answer.</string>
+    <string name="channel_status">Confirmations</string>
+    <string name="channel_status_body">A short note after you answer a reminder.</string>
+
+    <string name="notif_body">%1$s of %2$s today</string>
+    <string name="notif_drank">Drank %1$s</string>
+    <string name="notif_later">Later · %1$s</string>
+    <string name="notif_waiting">Reminder waiting</string>
+    <string name="notif_logged">Logged %1$s</string>
+    <string name="notif_logged_body">%1$s of %2$s</string>
+    <string name="notif_logged_body_next">%1$s of %2$s · next at %3$s</string>
+    <string name="notif_snoozed">Snoozed until %1$s</string>
+
+    <string-array name="copy_first">
+        <item>Good morning. Start with a glass of water</item>
+        <item>A glass now is an easy start to the day</item>
+    </string-array>
+    <string-array name="copy_general">
+        <item>Time for a glass of water</item>
+        <item>Quick water break?</item>
+        <item>A glass of water, whenever you\'re ready</item>
+        <item>Your next glass is due</item>
+        <item>Time for a short water break</item>
+        <item>No rush. Have a glass when it suits you</item>
+        <item>Water break: %1$s</item>
+    </string-array>
+    <string-array name="copy_on_track">
+        <item>Nice pace today. Another glass?</item>
+        <item>You\'re on track. Time for the next glass</item>
+    </string-array>
+    <string-array name="copy_behind">
+        <item>Still time to catch up. How about a glass?</item>
+        <item>A little behind today. A glass now helps you catch up</item>
+    </string-array>
+    <string-array name="copy_near_goal">
+        <item>Just %1$s to your goal</item>
+        <item>One more glass and you\'re there</item>
+    </string-array>
+    <string-array name="copy_snoozed">
+        <item>Here\'s the reminder you snoozed</item>
+        <item>Ready now? Your glass is waiting</item>
+    </string-array>
+    <string-array name="copy_last">
+        <item>Last reminder for today</item>
+        <item>One last glass before the day winds down</item>
+    </string-array>
+    <string-array name="copy_nag">
+        <item>Still there? A glass of water is due</item>
+        <item>Just checking in about that glass</item>
+    </string-array>
+    <string-array name="copy_missed">
+        <item>Missed a few? A glass now counts just the same</item>
+    </string-array>
+    <string-array name="copy_goal_done">
+        <item>Goal done. This one\'s a bonus</item>
+        <item>You\'ve hit your goal. Another glass is optional</item>
+    </string-array>
+</resources>
