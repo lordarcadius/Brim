@@ -10,15 +10,19 @@ import com.vipuljha.brim.domain.reminders.ReminderAction
 import com.vipuljha.brim.domain.reminders.ReminderPlanner
 import com.vipuljha.brim.domain.reminders.ReminderResponder
 import com.vipuljha.brim.model.AlertStyle
+import com.vipuljha.brim.model.DateRange
+import com.vipuljha.brim.model.ReminderEvent
 import com.vipuljha.brim.model.VolumeUnit
 import dagger.hilt.android.lifecycle.HiltViewModel
 import java.time.Clock
 import javax.inject.Inject
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
@@ -38,12 +42,17 @@ class AlertViewModel @Inject constructor(
     val closes = closeChannel.receiveAsFlow()
     private var eventId = -1L
     private var snoozeDefault = 10
+    private var answered = false
+    private var watch: Job? = null
 
     fun defaultSnooze() = snoozeDefault
 
+    /** Shows the reminder [id]; called again with a newer one when the next reminder arrives. */
     fun load(id: Long) {
         if (eventId == id && mutable.value != null) return
         eventId = id
+        answered = false
+        watch?.cancel()
         viewModelScope.launch {
             val event = events.get(id)?.takeIf { it.isOpen } ?: events.openEvent()
             if (event == null) {
@@ -69,10 +78,23 @@ class AlertViewModel @Inject constructor(
                 lastCall = if (clamped) target.atZone(clock.zone).toLocalTime() else null,
                 canSnooze = target != null
             )
+            watchUntilClosed(event)
+        }
+    }
+
+    /** Closes the screen once its reminder is answered or closed somewhere else, so it never goes stale. */
+    private fun watchUntilClosed(event: ReminderEvent) {
+        val day = event.firedAt.atZone(event.zone).toLocalDate()
+        watch = viewModelScope.launch {
+            events.observeEvents(DateRange(day, day))
+                .map { all -> all.firstOrNull { it.id == event.id }?.isOpen == true }
+                .first { open -> !open }
+            if (!answered) closeChannel.send(Unit)
         }
     }
 
     fun onIntent(intent: AlertIntent) {
+        answered = true
         viewModelScope.launch {
             when (intent) {
                 AlertIntent.Drank -> {

@@ -194,4 +194,58 @@ class ReminderEngineTest {
         assertThat(context(total = 1200, elapsed = 0.5f)).isEqualTo(MessageContext.OnTrack)
         assertThat(context(total = 900, elapsed = 0.5f)).isEqualTo(MessageContext.General)
     }
+
+    @Test
+    fun aReminderDueExactlyAtTheEndOfActiveHoursStillFires() {
+        val firing = ReminderEngine.plan(
+            settings,
+            at("2026-11-30T22:00:00.050"),
+            zone,
+            open = null,
+            lastFiredAt = at("2026-11-30T21:00"),
+            lastDrinkAt = null,
+            due = true
+        )!!
+        assertThat(firing.kind).isEqualTo(AlarmKind.REGULAR)
+        assertThat(firing.at).isAtMost(at("2026-11-30T22:00:00.050"))
+    }
+
+    @Test
+    fun anAlarmDeliveredHoursLateAtNightDoesNotRing() {
+        val firing = ReminderEngine.plan(
+            settings,
+            at("2026-11-30T23:40"),
+            zone,
+            open = null,
+            lastFiredAt = at("2026-11-30T21:00"),
+            lastDrinkAt = null,
+            due = true
+        )!!
+        assertThat(firing.at).isEqualTo(at("2026-12-01T08:00"))
+    }
+
+    @Test
+    fun aSnoozeIsNotCutShortByTheNextRegularReminder() {
+        val snoozed =
+            event("2026-11-30T10:00", outcome = ReminderOutcome.SNOOZED, snoozedUntil = at("2026-11-30T11:05"))
+        val plan = plan("2026-11-30T10:56", open = snoozed)!!
+        assertThat(plan.kind).isEqualTo(AlarmKind.SNOOZE)
+        assertThat(plan.at).isEqualTo(at("2026-11-30T11:05"))
+    }
+
+    @Test
+    fun theNextRegularReminderCountsFromTheLatestAlert() {
+        val realerted = event("2026-11-30T10:00").copy(lastAlertedAt = at("2026-11-30T11:05"))
+        val plan = plan("2026-11-30T11:05:30", open = realerted)!!
+        assertThat(plan.kind).isEqualTo(AlarmKind.REGULAR)
+        assertThat(plan.at).isEqualTo(at("2026-11-30T12:05"))
+    }
+
+    @Test
+    fun aLastCallAtTheEndOfActiveHoursGetsTimeBeforeItCloses() {
+        val lastCall = event("2026-11-30T21:30").copy(lastAlertedAt = at("2026-11-30T22:00"))
+        val plan = plan("2026-11-30T22:00:01", open = lastCall)!!
+        assertThat(plan.kind).isEqualTo(AlarmKind.CLOSE)
+        assertThat(plan.at).isAtLeast(at("2026-11-30T22:10"))
+    }
 }

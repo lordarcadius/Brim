@@ -73,7 +73,7 @@ class ReminderCoordinator @Inject constructor(
         if (!event.isOpen) return scheduler.reschedule()
         when (action) {
             ReminderAction.DRANK -> {
-                respond(eventId, ReminderOutcome.DRANK)
+                if (!respond(eventId, ReminderOutcome.DRANK)) return scheduler.reschedule()
                 val (total, goal) = today()
                 val next = scheduler.currentPlan()?.takeIf { it.kind == AlarmKind.REGULAR }?.at
                 notifications.confirm(
@@ -146,7 +146,12 @@ class ReminderCoordinator @Inject constructor(
             }
 
             AlarmKind.SNOOZE -> openEvent(eventId)?.let { event ->
-                val reopened = event.copy(outcome = ReminderOutcome.PENDING, snoozedUntil = null, lastAlertedAt = now)
+                val reopened = event.copy(
+                    outcome = ReminderOutcome.PENDING,
+                    snoozedUntil = null,
+                    lastAlertedAt = now,
+                    escalationLevel = ringAgain(event)
+                )
                 events.update(reopened)
                 alert(reopened, reopened.alertStyle, kind, s)
             }
@@ -156,13 +161,7 @@ class ReminderCoordinator @Inject constructor(
                 val updated = event.copy(
                     nagRound = event.nagRound + 1,
                     lastAlertedAt = now,
-                    escalationLevel = if (escalated !=
-                        event.alertStyle
-                    ) {
-                        event.escalationLevel + 1
-                    } else {
-                        event.escalationLevel
-                    }
+                    escalationLevel = if (escalated != event.alertStyle) event.escalationLevel + 1 else ringAgain(event)
                 )
                 events.update(updated)
                 alert(updated, escalated, kind, s)
@@ -184,6 +183,10 @@ class ReminderCoordinator @Inject constructor(
             AlarmKind.CLOSE -> openEvent(eventId)?.let { close(it) }
         }
     }
+
+    /** An Alarm that rings again gets its timeout back; for it, the escalation level marks "timed out". */
+    private fun ringAgain(event: ReminderEvent): Int =
+        if (event.alertStyle == AlertStyle.ALARM) 0 else event.escalationLevel
 
     private suspend fun openEvent(id: Long?): ReminderEvent? = (
         id?.let {

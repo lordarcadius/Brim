@@ -21,7 +21,8 @@ import org.junit.runner.RunWith
 class DebugToolsTest {
     private val app = ApplicationProvider.getApplicationContext<Application>()
     private val graph = TestGraph()
-    private val scheduler = AlarmScheduler(app, graph.settings, graph.events, graph.intake, graph.clock)
+    private val scheduler =
+        AlarmScheduler(app, graph.settings, graph.events, graph.intake, graph.clock, ReminderNotifications(app))
     private val shift = DebugClockShift(app)
     private val tools = DebugTools(
         coordinator = ReminderCoordinator(

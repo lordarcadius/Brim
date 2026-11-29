@@ -106,4 +106,13 @@ class UpdateSettingsTest {
             assertThat(awaitItem().theme).isEqualTo(ThemeMode.LIGHT)
         }
     }
+
+    @Test
+    fun finishingOnboardingSchedulesEvenWhenTheChoicesMatchTheDefaults() = runTest {
+        settings.current.value = UserSettings(onboardingCompleted = false)
+
+        updateSettings { it.copy(onboardingCompleted = true) }
+
+        assertThat(scheduler.rescheduleCount).isEqualTo(1)
+    }
 }

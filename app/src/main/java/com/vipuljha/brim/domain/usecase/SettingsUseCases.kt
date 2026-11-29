@@ -39,7 +39,9 @@ class UpdateSettings @Inject constructor(
         if (stopsReminders(before, after, now)) {
             events.openEvent()?.let { events.update(it.copy(outcome = ReminderOutcome.SKIPPED, snoozedUntil = null)) }
         }
-        if (before.schedule != after.schedule || before.pause != after.pause || before.alerts != after.alerts) {
+        if (before.schedule != after.schedule || before.pause != after.pause || before.alerts != after.alerts ||
+            before.onboardingCompleted != after.onboardingCompleted
+        ) {
             scheduler.reschedule()
         }
         return after

@@ -9,13 +9,14 @@ import dagger.hilt.android.AndroidEntryPoint
 import javax.inject.Inject
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withTimeoutOrNull
 
 /** Runs [block] off the main thread and keeps the receiver alive until it finishes (a few seconds at most). */
 private fun BroadcastReceiver.work(scope: CoroutineScope, block: suspend () -> Unit) {
     val pending = goAsync()
     scope.launch {
         try {
-            block()
+            withTimeoutOrNull(WORK_LIMIT_MILLIS) { block() }
         } finally {
             pending.finish()
         }
@@ -98,3 +99,6 @@ class RescheduleReceiver : BroadcastReceiver() {
         )
     }
 }
+
+/** Android allows a receiver about 10 s; stop a little before. */
+private const val WORK_LIMIT_MILLIS = 9_000L

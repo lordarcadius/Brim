@@ -18,6 +18,9 @@ object ReminderPlanner {
     /** How far ahead an overdue reminder is scheduled, so it never fires the instant a phone wakes. */
     val MIN_LEAD: Duration = Duration.ofMinutes(1)
 
+    /** How late an alarm may arrive and still ring once active hours are over. */
+    private val LATE_DELIVERY: Duration = Duration.ofMinutes(10)
+
     /** The enabled occurrence of the active hours that starts on [date], if that weekday is on. */
     fun occurrenceOn(schedule: ReminderSchedule, date: LocalDate, zone: ZoneId): Occurrence? {
         if (date.dayOfWeek !in schedule.days) return null
@@ -66,9 +69,14 @@ object ReminderPlanner {
         val anchor =
             listOfNotNull(lastReminderAt, lastDrinkAt.takeIf { schedule.resetOnDrink }, scheduleChangedAt).maxOrNull()
                 ?: now
-        var base = maxOf(anchor + schedule.interval, now + lead)
+        // Scheduling never plans in the past. The due check (no lead) keeps the planned time, so a
+        // reminder planned for the very end of active hours still counts as due a moment later.
+        var base = if (lead.isZero) anchor + schedule.interval else maxOf(anchor + schedule.interval, now + lead)
         if (pause is PauseState.Until && pause.until > base) base = pause.until
-        return inWindow(schedule, base, zone)
+        val next = inWindow(schedule, base, zone) ?: return null
+        val late = lead.isZero && next < now && Duration.between(next, now) > LATE_DELIVERY
+        // An alarm Android held back for a long time doesn't ring outside active hours.
+        return if (late && inWindow(schedule, now, zone) != now) inWindow(schedule, now, zone) else next
     }
 
     /**

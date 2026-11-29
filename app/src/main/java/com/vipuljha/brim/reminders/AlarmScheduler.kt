@@ -12,6 +12,7 @@ import com.vipuljha.brim.domain.ReminderScheduler
 import com.vipuljha.brim.domain.SettingsRepository
 import com.vipuljha.brim.domain.reminders.AlarmPlan
 import com.vipuljha.brim.domain.reminders.ReminderEngine
+import com.vipuljha.brim.model.ReminderOutcome
 import dagger.hilt.android.qualifiers.ApplicationContext
 import java.time.Clock
 import javax.inject.Inject
@@ -28,11 +29,15 @@ class AlarmScheduler @Inject constructor(
     private val settings: SettingsRepository,
     private val events: ReminderEventRepository,
     private val intake: IntakeRepository,
-    private val clock: Clock
+    private val clock: Clock,
+    private val notifications: ReminderNotifications
 ) : ReminderScheduler {
     private val alarms = context.getSystemService(AlarmManager::class.java)
 
     override suspend fun reschedule() {
+        // Whatever closed the reminder (a drink logged in the app, pausing, erasing), its
+        // notification goes too, and with it any alarm sound still looping.
+        if (events.openEvent()?.outcome != ReminderOutcome.PENDING) notifications.cancel()
         val plan = currentPlan()
         val pending = alarmIntent(plan)
         if (plan == null) {

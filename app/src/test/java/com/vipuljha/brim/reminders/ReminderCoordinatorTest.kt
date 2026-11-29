@@ -29,7 +29,8 @@ import org.robolectric.shadows.ShadowAlarmManager
 class ReminderCoordinatorTest {
     private val app = ApplicationProvider.getApplicationContext<Application>()
     private val graph = TestGraph(UserSettings(onboardingCompleted = true))
-    private val scheduler = AlarmScheduler(app, graph.settings, graph.events, graph.intake, graph.clock)
+    private val scheduler =
+        AlarmScheduler(app, graph.settings, graph.events, graph.intake, graph.clock, ReminderNotifications(app))
     private val coordinator = ReminderCoordinator(
         context = app,
         settings = graph.settings,
@@ -226,5 +227,55 @@ class ReminderCoordinatorTest {
     private fun enableStickyRepost() {
         val current = graph.settings.current.value
         graph.settings.current.value = current.copy(alerts = current.alerts.copy(stickyRepost = true))
+    }
+
+    @Test
+    fun anAlarmRingsWithATimeoutAgainAfterASnooze() = runTest {
+        val current = graph.settings.current.value
+        graph.settings.current.value = current.copy(alerts = current.alerts.copy(style = AlertStyle.ALARM))
+        coordinator.fireNow()
+        graph.clock.advanceBy(current.alerts.alarmTimeout)
+        coordinator.onAlarm()
+        val id = graph.events.events.value.single().id
+        coordinator.onAction(ReminderAction.LATER, id)
+        graph.clock.advanceBy(Duration.ofMinutes(10))
+
+        coordinator.onAlarm()
+
+        val plan = scheduler.currentPlan()!!
+        assertThat(plan.kind).isEqualTo(com.vipuljha.brim.domain.reminders.AlarmKind.TIMEOUT)
+        assertThat(plan.at).isEqualTo(graph.clock.instant().plus(current.alerts.alarmTimeout))
+    }
+
+    @Test
+    fun loggingADrinkInTheAppClearsTheOpenReminder() = runTest {
+        coordinator.fireNow(AlertStyle.STICKY)
+        val logIntake = com.vipuljha.brim.domain.usecase.LogIntake(
+            graph.intake,
+            graph.events,
+            graph.transactions,
+            scheduler,
+            graph.clock
+        )
+
+        logIntake(Volume(250))
+
+        assertThat(graph.events.events.value.single().outcome).isEqualTo(ReminderOutcome.DRANK)
+        assertThat(notifications.allNotifications.filter { it.channelId != ReminderChannels.STATUS }).isEmpty()
+    }
+
+    @Test
+    fun aLastCallSnoozeAtTheEndOfActiveHoursIsShownNotClosed() = runTest {
+        // 21:55 in Berlin; active hours end at 22:00, so "Later" lands on 22:00.
+        graph.clock.set(Instant.parse("2026-11-29T20:55:00Z"))
+        coordinator.fireNow()
+        val id = graph.events.events.value.single().id
+        coordinator.onAction(ReminderAction.LATER, id)
+        graph.clock.set(Instant.parse("2026-11-29T21:00:00Z"))
+
+        coordinator.onAlarm()
+
+        assertThat(graph.events.events.value.single().outcome).isEqualTo(ReminderOutcome.PENDING)
+        assertThat(notifications.allNotifications.map { it.channelId }).contains(ReminderChannels.HEADS_UP)
     }
 }

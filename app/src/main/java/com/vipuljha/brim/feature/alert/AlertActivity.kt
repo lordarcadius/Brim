@@ -46,6 +46,13 @@ class AlertActivity : ComponentActivity() {
         }
     }
 
+    // singleTask: the next reminder's full-screen intent reaches this same screen.
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        viewModel.load(intent.getLongExtra(EXTRA_EVENT_ID, -1L))
+    }
+
     companion object {
         private const val EXTRA_EVENT_ID = "eventId"
 

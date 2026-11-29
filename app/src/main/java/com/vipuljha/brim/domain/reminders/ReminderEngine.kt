@@ -22,6 +22,8 @@ object ReminderEngine {
     /** Re-peeks and sticky re-posts share this budget, so one reminder never comes back more than three times. */
     const val MAX_REPOSTS = 3
 
+    private val LAST_CALL: Duration = Duration.ofMinutes(15)
+
     /**
      * The earliest of: the next regular reminder, and whatever the open reminder still needs
      * (its snooze, a nag round, a re-peek, the alarm timeout, or closing it at the end of active hours).
@@ -38,12 +40,16 @@ object ReminderEngine {
         val alarmClock = settings.alerts.style == AlertStyle.ALARM
         // Scheduling keeps a minute's lead so an overdue reminder doesn't fire instantly; when that
         // alarm then fires, the same reminder has to count as due rather than move another minute.
+        // The next reminder counts from the latest alert of the open one, or the end of its snooze,
+        // so neither a snooze nor a re-alert gets cut short by the regular schedule.
+        val openNow = open?.takeIf { it.isOpen }
+        val lastReminder = listOfNotNull(lastFiredAt, openNow?.lastAlertedAt, openNow?.snoozedUntil).maxOrNull()
         val regular = ReminderPlanner.nextRegular(
             settings.schedule,
             settings.pause,
             now,
             zone,
-            lastFiredAt,
+            lastReminder,
             lastDrinkAt,
             settings.scheduleChangedAt,
             lead = if (due) Duration.ZERO else ReminderPlanner.MIN_LEAD
@@ -55,12 +61,13 @@ object ReminderEngine {
     private fun openPlan(settings: UserSettings, event: ReminderEvent, zone: ZoneId, alarmClock: Boolean): AlarmPlan {
         val windowEnd =
             ReminderPlanner.occurrenceContaining(settings.schedule, event.firedAt, zone)?.end ?: event.firedAt
-        val close = AlarmPlan(windowEnd, AlarmKind.CLOSE, event.id, alarmClock = false)
+        val last = event.lastAlertedAt ?: event.firedAt
+        // A reminder alerted right at the end of active hours (a last-call snooze) gets a little time.
+        val close = AlarmPlan(maxOf(windowEnd, last + LAST_CALL), AlarmKind.CLOSE, event.id, alarmClock = false)
         if (event.outcome == ReminderOutcome.SNOOZED) {
             val until = event.snoozedUntil ?: return close
             return AlarmPlan(until, AlarmKind.SNOOZE, event.id, alarmClock)
         }
-        val last = event.lastAlertedAt ?: event.firedAt
         val alerts = settings.alerts
         val candidates = buildList {
             add(close)
@@ -89,7 +96,7 @@ object ReminderEngine {
             }
         }
         // Anything due after active hours end becomes "close as missed at the end" instead.
-        return candidates.map { if (it.at > windowEnd) close else it }.minBy { it.at }
+        return candidates.map { if (it.kind != AlarmKind.CLOSE && it.at > windowEnd) close else it }.minBy { it.at }
     }
 
     fun messageContext(

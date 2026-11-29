@@ -85,7 +85,8 @@ class ReminderNotifications @Inject constructor(@param:ApplicationContext privat
             .setContentIntent(openApp())
             .setAutoCancel(true)
             .build()
-        post(REMINDER_ID, notification)
+        manager.cancel(REMINDER_ID)
+        post(CONFIRMATION_ID, notification)
     }
 
     fun cancel() = manager.cancel(REMINDER_ID)
@@ -134,6 +135,7 @@ class ReminderNotifications @Inject constructor(@param:ApplicationContext privat
 
     companion object {
         const val REMINDER_ID = 1001
+        const val CONFIRMATION_ID = 1002
         private const val CONFIRMATION_MILLIS = 4_000L
         private const val ACCENT = 0xFF1F6AD0.toInt()
     }
