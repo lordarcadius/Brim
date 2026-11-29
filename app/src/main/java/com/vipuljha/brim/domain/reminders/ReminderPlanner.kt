@@ -15,7 +15,8 @@ data class Occurrence(val start: Instant, val end: Instant) {
 
 /** Pure reminder timing from PLAN.md §5.4. */
 object ReminderPlanner {
-    private val MIN_LEAD: Duration = Duration.ofMinutes(1)
+    /** How far ahead an overdue reminder is scheduled, so it never fires the instant a phone wakes. */
+    val MIN_LEAD: Duration = Duration.ofMinutes(1)
 
     /** The enabled occurrence of the active hours that starts on [date], if that weekday is on. */
     fun occurrenceOn(schedule: ReminderSchedule, date: LocalDate, zone: ZoneId): Occurrence? {
@@ -58,13 +59,14 @@ object ReminderPlanner {
         zone: ZoneId,
         lastReminderAt: Instant?,
         lastDrinkAt: Instant?,
-        scheduleChangedAt: Instant?
+        scheduleChangedAt: Instant?,
+        lead: Duration = MIN_LEAD
     ): Instant? {
         if (!schedule.enabled || pause is PauseState.Indefinitely || schedule.days.isEmpty()) return null
         val anchor =
             listOfNotNull(lastReminderAt, lastDrinkAt.takeIf { schedule.resetOnDrink }, scheduleChangedAt).maxOrNull()
                 ?: now
-        var base = maxOf(anchor + schedule.interval, now + MIN_LEAD)
+        var base = maxOf(anchor + schedule.interval, now + lead)
         if (pause is PauseState.Until && pause.until > base) base = pause.until
         return inWindow(schedule, base, zone)
     }

@@ -63,6 +63,38 @@ class ReminderEngineTest {
     }
 
     @Test
+    fun whenTheAlarmFiresTheRegularReminderIsDue() {
+        val firing = ReminderEngine.plan(
+            settings,
+            at("2026-11-30T11:00:00.050"),
+            zone,
+            open = null,
+            lastFiredAt = at("2026-11-30T10:00"),
+            lastDrinkAt = null,
+            due = true
+        )!!
+        assertThat(firing.kind).isEqualTo(AlarmKind.REGULAR)
+        assertThat(firing.at).isAtMost(at("2026-11-30T11:00:00.050"))
+    }
+
+    @Test
+    fun anOverdueReminderIsScheduledAMinuteOutButIsDueWhenThatAlarmFires() {
+        val scheduled = plan("2026-11-30T12:30", lastFired = "2026-11-30T10:00")!!
+        assertThat(scheduled.at).isEqualTo(at("2026-11-30T12:31"))
+
+        val firing = ReminderEngine.plan(
+            settings,
+            at("2026-11-30T12:31"),
+            zone,
+            open = null,
+            lastFiredAt = at("2026-11-30T10:00"),
+            lastDrinkAt = null,
+            due = true
+        )!!
+        assertThat(firing.at).isAtMost(at("2026-11-30T12:31"))
+    }
+
+    @Test
     fun aSnoozeComesBackAtItsTime() {
         val open = event("2026-11-30T10:00", outcome = ReminderOutcome.SNOOZED, snoozedUntil = at("2026-11-30T10:10"))
         val plan = plan("2026-11-30T10:01", open = open)!!

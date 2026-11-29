@@ -54,7 +54,7 @@ class ReminderCoordinator @Inject constructor(
     /** Handles everything that is due now, then sets the next alarm. The alarm's own extras are only a hint. */
     suspend fun onAlarm() {
         repeat(MAX_STEPS) {
-            val plan = scheduler.currentPlan() ?: return@repeat
+            val plan = scheduler.currentPlan(due = true) ?: return@repeat
             if (plan.at > clock.instant().plus(TOLERANCE)) return@repeat
             handle(plan.kind, plan.eventId)
         }

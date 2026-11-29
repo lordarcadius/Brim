@@ -27,6 +27,20 @@ Expect exactly one alarm, with `origWhen` at the time Home shows for the next re
 - an `ALARM_CLOCK` entry for the Alarm style;
 - `window=300000` (a 5-minute window) when exact alarms are denied.
 
+## Does it fire?
+
+Jump the clock to a few seconds before the alarm and wait. A clock change reschedules the reminder to one minute after the jump, and it must post when that alarm fires:
+
+```sh
+WHEN=$(adb shell dumpsys alarm | grep -B1 "walarm\*:$PKG.action.REMINDER_ALARM" | grep -o "origWhen [0-9]*" | cut -d' ' -f2)
+adb shell cmd alarm set-time $((WHEN - 4000))
+# about a minute later:
+adb shell dumpsys notification --noredact | grep -A40 "pkg=$PKG" | grep android.title
+adb shell cmd alarm set-time $(date +%s%3N)   # back to real time
+```
+
+Do this on a release build too: it's the only check that runs the real alarm through R8.
+
 ## Permissions
 
 | Case | Command | Expected |

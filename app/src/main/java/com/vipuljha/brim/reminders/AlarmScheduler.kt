@@ -42,7 +42,8 @@ class AlarmScheduler @Inject constructor(
         set(plan, pending)
     }
 
-    suspend fun currentPlan(): AlarmPlan? {
+    /** The next thing reminders need. With [due], a regular reminder whose time has come counts as now. */
+    suspend fun currentPlan(due: Boolean = false): AlarmPlan? {
         val s = settings.settings.first()
         if (!s.onboardingCompleted) return null
         return ReminderEngine.plan(
@@ -51,7 +52,8 @@ class AlarmScheduler @Inject constructor(
             zone = clock.zone,
             open = events.openEvent(),
             lastFiredAt = events.latest()?.firedAt,
-            lastDrinkAt = intake.latest()?.timestamp
+            lastDrinkAt = intake.latest()?.timestamp,
+            due = due
         )
     }
 

@@ -112,6 +112,19 @@ class ReminderCoordinatorTest {
     }
 
     @Test
+    fun aRegularAlarmRaisesTheReminderWhenItFires() = runTest {
+        // The countdown started an hour ago, so the alarm fires now (plus a little delivery delay).
+        val start = graph.clock.instant().minus(Duration.ofHours(1))
+        graph.settings.current.value = UserSettings(onboardingCompleted = true, scheduleChangedAt = start)
+        graph.clock.set(graph.clock.instant().plusMillis(80))
+
+        coordinator.onAlarm()
+
+        assertThat(graph.events.events.value.single().outcome).isEqualTo(ReminderOutcome.PENDING)
+        assertThat(notifications.allNotifications.single().channelId).isEqualTo(ReminderChannels.HEADS_UP)
+    }
+
+    @Test
     fun noAlarmBeforeOnboardingIsDone() = runTest {
         graph.settings.current.value = UserSettings(onboardingCompleted = false)
 

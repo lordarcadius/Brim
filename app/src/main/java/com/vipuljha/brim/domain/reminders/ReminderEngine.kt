@@ -4,6 +4,7 @@ import com.vipuljha.brim.model.AlertStyle
 import com.vipuljha.brim.model.ReminderEvent
 import com.vipuljha.brim.model.ReminderOutcome
 import com.vipuljha.brim.model.UserSettings
+import java.time.Duration
 import java.time.Instant
 import java.time.ZoneId
 
@@ -31,9 +32,12 @@ object ReminderEngine {
         zone: ZoneId,
         open: ReminderEvent?,
         lastFiredAt: Instant?,
-        lastDrinkAt: Instant?
+        lastDrinkAt: Instant?,
+        due: Boolean = false
     ): AlarmPlan? {
         val alarmClock = settings.alerts.style == AlertStyle.ALARM
+        // Scheduling keeps a minute's lead so an overdue reminder doesn't fire instantly; when that
+        // alarm then fires, the same reminder has to count as due rather than move another minute.
         val regular = ReminderPlanner.nextRegular(
             settings.schedule,
             settings.pause,
@@ -41,7 +45,8 @@ object ReminderEngine {
             zone,
             lastFiredAt,
             lastDrinkAt,
-            settings.scheduleChangedAt
+            settings.scheduleChangedAt,
+            lead = if (due) Duration.ZERO else ReminderPlanner.MIN_LEAD
         )?.let { AlarmPlan(it, AlarmKind.REGULAR, null, alarmClock) }
         val forOpen = open?.takeIf { it.isOpen }?.let { openPlan(settings, it, zone, alarmClock) }
         return listOfNotNull(regular, forOpen).minByOrNull { it.at }
