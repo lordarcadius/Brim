@@ -372,7 +372,8 @@ private fun StatsOrGoal(state: HomeUiState, onIntent: (HomeIntent) -> Unit, stac
                 EnterTransition.None togetherWith ExitTransition.None
             } else {
                 (fadeIn(motion.effects.spec()) + slideInVertically(motion.spatial.spec()) { rise }) togetherWith
-                    fadeOut(motion.effects.spec()) using SizeTransform(clip = false) { _, _ -> motion.spatial.spec() }
+                    fadeOut(motion.effectsFast.spec()) using
+                    SizeTransform(clip = false) { _, _ -> motion.spatial.spec() }
             }
         },
         label = "statsOrGoal"

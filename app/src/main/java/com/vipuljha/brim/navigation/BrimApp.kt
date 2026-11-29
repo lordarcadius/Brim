@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
@@ -50,7 +51,9 @@ import com.vipuljha.brim.designsystem.components.NavItem
 import com.vipuljha.brim.designsystem.components.NavRail
 import com.vipuljha.brim.designsystem.components.TabBar
 import com.vipuljha.brim.designsystem.components.TabBarClearance
+import com.vipuljha.brim.designsystem.components.backdropSource
 import com.vipuljha.brim.designsystem.components.brimBackground
+import com.vipuljha.brim.designsystem.components.rememberBackdrop
 import com.vipuljha.brim.designsystem.theme.BrimTheme
 import com.vipuljha.brim.designsystem.theme.LocalBrimColors
 import com.vipuljha.brim.designsystem.theme.LocalBrimMotion
@@ -97,54 +100,57 @@ fun BrimApp(screens: BrimScreens, onboardingCompleted: Boolean = true) {
     val currentTab = backStack.currentTopLevel()
     val showNav = backStack.showsNavigation()
     val items = TopLevelDestination.entries.map { NavItem(stringResource(it.label), it.icon) }
-    BrimBackground {
-        BoxWithConstraints {
-            val rail = maxWidth >= 600.dp
-            val navPadding = when {
-                !showNav -> PaddingValues(0.dp)
-                rail -> PaddingValues(start = 112.dp)
-                else -> PaddingValues(bottom = TabBarClearance)
-            }
+    val backdrop = rememberBackdrop()
+    BoxWithConstraints(Modifier.fillMaxSize()) {
+        val rail = maxWidth >= 600.dp
+        val navPadding = when {
+            !showNav -> PaddingValues(0.dp)
+            rail -> PaddingValues(start = 112.dp)
+            else -> PaddingValues(bottom = TabBarClearance)
+        }
+        // The background and screens form the backdrop that the tab bar blurs.
+        BrimBackground(Modifier.fillMaxSize().backdropSource(backdrop)) {
             CompositionLocalProvider(LocalNavigationPadding provides navPadding) {
                 BrimNavDisplay(backStack, navigator, screens, onboardingFinished = {
                     navigator.selectTab(TopLevelDestination.HOME)
                 })
             }
-            StatusBarFade()
-            val motion = LocalBrimMotion.current
-            AnimatedVisibility(
-                visible = showNav && !rail,
-                modifier = Modifier.align(Alignment.BottomCenter),
-                enter =
-                    slideInVertically(motion.spatial.spec(IntOffset.VisibilityThreshold)) { it } +
-                        fadeIn(motion.effects.spec()),
-                exit =
-                    slideOutVertically(motion.spatial.spec(IntOffset.VisibilityThreshold)) { it } +
-                        fadeOut(motion.effects.spec())
-            ) {
-                TabBar(
-                    items = items,
-                    selectedIndex = currentTab?.ordinal ?: -1,
-                    onSelect = { navigator.selectTab(TopLevelDestination.entries[it]) },
-                    modifier = Modifier
-                        .windowInsetsPadding(WindowInsets.navigationBars)
-                        .padding(horizontal = 16.dp, vertical = 16.dp)
-                        .widthIn(max = 480.dp)
-                )
-            }
-            AnimatedVisibility(
-                visible = showNav && rail,
-                modifier = Modifier.align(Alignment.CenterStart),
-                enter = fadeIn(motion.effects.spec()),
-                exit = fadeOut(motion.effects.spec())
-            ) {
-                NavRail(
-                    items = items,
-                    selectedIndex = currentTab?.ordinal ?: -1,
-                    onSelect = { navigator.selectTab(TopLevelDestination.entries[it]) },
-                    modifier = Modifier.windowInsetsPadding(WindowInsets.safeDrawing).padding(start = 16.dp)
-                )
-            }
+        }
+        StatusBarFade()
+        val motion = LocalBrimMotion.current
+        AnimatedVisibility(
+            visible = showNav && !rail,
+            modifier = Modifier.align(Alignment.BottomCenter),
+            enter =
+                slideInVertically(motion.spatial.spec(IntOffset.VisibilityThreshold)) { it } +
+                    fadeIn(motion.effects.spec()),
+            exit =
+                slideOutVertically(motion.spatial.spec(IntOffset.VisibilityThreshold)) { it } +
+                    fadeOut(motion.effects.spec())
+        ) {
+            TabBar(
+                items = items,
+                selectedIndex = currentTab?.ordinal ?: -1,
+                onSelect = { navigator.selectTab(TopLevelDestination.entries[it]) },
+                modifier = Modifier
+                    .windowInsetsPadding(WindowInsets.navigationBars)
+                    .padding(horizontal = 16.dp, vertical = 16.dp)
+                    .widthIn(max = 480.dp),
+                backdrop = backdrop
+            )
+        }
+        AnimatedVisibility(
+            visible = showNav && rail,
+            modifier = Modifier.align(Alignment.CenterStart),
+            enter = fadeIn(motion.effects.spec()),
+            exit = fadeOut(motion.effects.spec())
+        ) {
+            NavRail(
+                items = items,
+                selectedIndex = currentTab?.ordinal ?: -1,
+                onSelect = { navigator.selectTab(TopLevelDestination.entries[it]) },
+                modifier = Modifier.windowInsetsPadding(WindowInsets.safeDrawing).padding(start = 16.dp)
+            )
         }
     }
 }

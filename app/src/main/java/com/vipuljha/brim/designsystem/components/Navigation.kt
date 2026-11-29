@@ -44,7 +44,13 @@ data class NavItem(val label: String, val icon: ImageVector)
 
 /** Floating glass tab bar (DESIGN.md §3.17). The selected pill slides between tabs. */
 @Composable
-fun TabBar(items: List<NavItem>, selectedIndex: Int, onSelect: (Int) -> Unit, modifier: Modifier = Modifier) {
+fun TabBar(
+    items: List<NavItem>,
+    selectedIndex: Int,
+    onSelect: (Int) -> Unit,
+    modifier: Modifier = Modifier,
+    backdrop: Backdrop? = null
+) {
     val colors = BrimTheme.colors
     val animatedIndex by animateFloatAsState(
         selectedIndex.toFloat(),
@@ -58,6 +64,7 @@ fun TabBar(items: List<NavItem>, selectedIndex: Int, onSelect: (Int) -> Unit, mo
             .height(72.dp)
             .brimShadow(BrimShapes.full, BrimElevation.card(colors))
             .clip(BrimShapes.full)
+            .backdropBlur(backdrop, BrimShapes.full)
             .background(colors.glassStrong)
             .border(1.dp, colors.edge, BrimShapes.full)
             .padding(8.dp)
