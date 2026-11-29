@@ -124,7 +124,8 @@ fun WaterLayers(
     celebrateKey: Int = 0,
     initialLevel: Float = level,
     deepBand: Dp = 112.dp,
-    animate: Boolean = true
+    animate: Boolean = true,
+    hold: Boolean = false
 ) {
     val colors = BrimTheme.colors
     val motion = BrimTheme.motion
@@ -166,8 +167,8 @@ fun WaterLayers(
     // Waves hold still behind an open sheet and during transitions: they're covered or moving
     // anyway, and the frames go to the animation that matters. At most 60 updates a second, which
     // is plenty for a slow wave and halves the work on 120 Hz screens.
-    LaunchedEffect(lifecycle, reduced, moving) {
-        if (reduced || !moving) return@LaunchedEffect
+    LaunchedEffect(lifecycle, reduced, moving, hold) {
+        if (reduced || !moving || hold) return@LaunchedEffect
         lifecycle.repeatOnLifecycle(Lifecycle.State.RESUMED) {
             var last = 0L
             while (true) {
@@ -329,6 +330,7 @@ fun WaterCard(
     celebrateKey: Int = 0,
     initialLevel: Float = level,
     animate: Boolean = true,
+    hold: Boolean = false,
     content: @Composable BoxScope.(water: WaterDepth) -> Unit
 ) {
     GlassBox(modifier, shape = BrimShapes.hero) {
@@ -339,7 +341,8 @@ fun WaterCard(
                 splashKey = splashKey,
                 celebrateKey = celebrateKey,
                 initialLevel = initialLevel,
-                animate = animate
+                animate = animate,
+                hold = hold
             )
             content(WaterDepth(depth.dp))
         }

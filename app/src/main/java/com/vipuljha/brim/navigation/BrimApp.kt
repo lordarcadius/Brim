@@ -275,6 +275,8 @@ private fun BoxScope.EdgeBlur(backdrop: Backdrop, top: Boolean) {
     }
     val tint = if (top) colors.backgroundTop else colors.backgroundBottom
     val edge = 0.6f
+    // The bottom band is fully blurred from just above the tab bar, so the bar needs no blur of its own.
+    val solidFrom = if (top) 0f else (BAND_FADE / height).coerceIn(0f, 1f)
     Box(
         Modifier
             .align(if (top) Alignment.TopCenter else Alignment.BottomCenter)
@@ -283,13 +285,11 @@ private fun BoxScope.EdgeBlur(backdrop: Backdrop, top: Boolean) {
             .backdropBlur(
                 backdrop,
                 blur = if (top) EdgeBlurTop else EdgeBlurBottom,
-                fade = Brush.verticalGradient(
-                    if (top) {
-                        listOf(Color.Black, Color.Black, Color.Transparent)
-                    } else {
-                        listOf(Color.Transparent, Color.Black, Color.Black)
-                    }
-                )
+                fade = if (top) {
+                    Brush.verticalGradient(listOf(Color.Black, Color.Black, Color.Transparent))
+                } else {
+                    Brush.verticalGradient(0f to Color.Transparent, solidFrom to Color.Black, 1f to Color.Black)
+                }
             )
             .background(
                 Brush.verticalGradient(
@@ -333,5 +333,6 @@ private fun BoxScope.StatusBarFade() {
     )
 }
 
-private val EdgeBlurTop = BlurRadiusSpec.verticalGradient(24.dp, 4.dp)
-private val EdgeBlurBottom = BlurRadiusSpec.verticalGradient(6.dp, 32.dp)
+private val EdgeBlurTop = BlurRadiusSpec.uniform(20.dp)
+private val EdgeBlurBottom = BlurRadiusSpec.uniform(40.dp)
+private val BAND_FADE = 14.dp

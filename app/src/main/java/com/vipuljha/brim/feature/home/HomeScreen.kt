@@ -15,6 +15,7 @@ import androidx.compose.animation.shrinkVertically
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
 import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -32,9 +33,11 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -96,7 +99,10 @@ fun HomeScreen(
     modifier: Modifier = Modifier,
     animateWater: Boolean = true
 ) {
-    CompositionLocalProvider(LocalAnimateWater provides animateWater) { HomeLayouts(state, onIntent, modifier) }
+    val scroll = rememberScrollState()
+    CompositionLocalProvider(LocalAnimateWater provides animateWater, LocalHomeScroll provides scroll) {
+        HomeLayouts(state, onIntent, modifier)
+    }
 }
 
 @Composable
@@ -118,7 +124,7 @@ private fun CompactHome(state: HomeUiState, onIntent: (HomeIntent) -> Unit) {
         BrimTheme.motion.spatialSlow.spec(),
         label = "heroHeight"
     )
-    ScreenColumn {
+    ScreenColumn(scrollState = LocalHomeScroll.current) {
         HomeHeader(state)
         BannerSlot(state.banner, onIntent)
         HeroCard(
@@ -134,7 +140,7 @@ private fun CompactHome(state: HomeUiState, onIntent: (HomeIntent) -> Unit) {
 
 @Composable
 private fun MediumHome(state: HomeUiState, onIntent: (HomeIntent) -> Unit) {
-    ScreenColumn(maxWidth = 760.dp) {
+    ScreenColumn(maxWidth = 760.dp, scrollState = LocalHomeScroll.current) {
         HomeHeader(state)
         BannerSlot(state.banner, onIntent)
         Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
@@ -161,7 +167,7 @@ private fun MediumHome(state: HomeUiState, onIntent: (HomeIntent) -> Unit) {
 
 @Composable
 private fun ExpandedHome(state: HomeUiState, onIntent: (HomeIntent) -> Unit) {
-    ScreenColumn(maxWidth = 1200.dp, spacing = 20.dp) {
+    ScreenColumn(maxWidth = 1200.dp, spacing = 20.dp, scrollState = LocalHomeScroll.current) {
         HomeHeader(state)
         BannerSlot(state.banner, onIntent)
         Row(horizontalArrangement = Arrangement.spacedBy(20.dp)) {
@@ -275,7 +281,9 @@ private fun HeroCard(state: HomeUiState, modifier: Modifier) {
         splashKey = state.splashKey,
         celebrateKey = state.celebrateKey,
         initialLevel = state.initialLevel ?: state.level,
-        animate = LocalAnimateWater.current
+        animate = LocalAnimateWater.current,
+        // Waves pause while the page scrolls, so scrolling gets the frames. Only this card reads it.
+        hold = LocalHomeScroll.current.isScrollInProgress
     ) { water ->
         // Each bottom line turns white once the water passes its middle (DESIGN.md §3.12).
         val toGoOnWater = water.covers(53.dp)
@@ -671,4 +679,6 @@ private fun UndoArea(state: HomeUiState, onIntent: (HomeIntent) -> Unit, modifie
 private const val GOAL_CARD_DELAY_MILLIS = 450L
 
 /** False while Home slides in or out: the waves hold still so the transition stays smooth. */
-private val LocalAnimateWater = staticCompositionLocalOf { true }
+private val LocalAnimateWater = compositionLocalOf { true }
+
+private val LocalHomeScroll = staticCompositionLocalOf { ScrollState(0) }

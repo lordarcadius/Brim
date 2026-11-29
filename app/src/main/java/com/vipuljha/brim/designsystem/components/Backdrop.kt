@@ -6,6 +6,7 @@ import android.content.Intent
 import android.content.IntentFilter
 import android.os.Build
 import android.os.PowerManager
+import android.view.WindowManager
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.Stable
@@ -51,6 +52,7 @@ import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.toIntSize
 import androidx.core.content.ContextCompat
+import java.util.function.Consumer
 import kotlin.math.ceil
 
 /**
@@ -123,6 +125,8 @@ private class BackdropBlurNode(var backdrop: Backdrop, var shape: Shape, var blu
 
     override fun onAttach() {
         blurLayer = requireGraphicsContext().createGraphicsLayer().apply {
+            // Only what's under this surface gets drawn into it, not the whole screen.
+            clip = true
             colorFilter = ColorFilter.colorMatrix(ColorMatrix().apply { setToSaturation(SATURATION) })
         }
     }
@@ -197,5 +201,14 @@ private fun rememberBlurAvailable(): Boolean {
         ContextCompat.registerReceiver(context, receiver, filter, ContextCompat.RECEIVER_NOT_EXPORTED)
         onDispose { context.unregisterReceiver(receiver) }
     }
-    return !saver
+    // Android turns blurs off on phones that can't afford them (and when hot, or by a developer
+    // setting); Brim follows the same switch.
+    val windows = remember(context) { context.getSystemService(WindowManager::class.java) }
+    var systemBlur by remember { mutableStateOf(windows?.isCrossWindowBlurEnabled != false) }
+    DisposableEffect(windows) {
+        val listener = Consumer<Boolean> { enabled -> systemBlur = enabled }
+        windows?.addCrossWindowBlurEnabledListener(listener)
+        onDispose { windows?.removeCrossWindowBlurEnabledListener(listener) }
+    }
+    return !saver && systemBlur
 }

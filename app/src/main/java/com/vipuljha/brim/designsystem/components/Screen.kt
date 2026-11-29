@@ -1,5 +1,6 @@
 package com.vipuljha.brim.designsystem.components
 
+import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
@@ -50,13 +51,14 @@ fun ScreenColumn(
     modifier: Modifier = Modifier,
     spacing: Dp = BrimSpacing.section,
     maxWidth: Dp = 640.dp,
+    scrollState: ScrollState = rememberScrollState(),
     content: @Composable ColumnScope.() -> Unit
 ) {
     val nav = LocalNavigationPadding.current
     Column(
         modifier
             .fillMaxSize()
-            .verticalScroll(rememberScrollState())
+            .verticalScroll(scrollState)
             .windowInsetsPadding(
                 WindowInsets.safeDrawing.only(
                     WindowInsetsSides.Top + WindowInsetsSides.Horizontal + WindowInsetsSides.Bottom

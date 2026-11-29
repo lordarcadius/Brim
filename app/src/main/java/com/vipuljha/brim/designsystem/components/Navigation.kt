@@ -26,7 +26,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.blur.BlurRadiusSpec
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.Role
@@ -65,7 +64,6 @@ fun TabBar(
             .height(72.dp)
             .brimShadow(BrimShapes.full, BrimElevation.card(colors))
             .clip(BrimShapes.full)
-            .backdropBlur(backdrop, BrimShapes.full, BlurRadiusSpec.uniform(40.dp))
             .background(if (backdrop != null) colors.barGlass else colors.glassStrong)
             .border(1.dp, colors.edge, BrimShapes.full)
             .padding(8.dp)
