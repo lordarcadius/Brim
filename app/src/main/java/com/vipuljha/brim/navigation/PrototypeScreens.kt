@@ -28,6 +28,7 @@ import com.vipuljha.brim.feature.settings.SettingsIntent
 import com.vipuljha.brim.feature.settings.SettingsSamples
 import com.vipuljha.brim.feature.settings.SettingsScreen
 import com.vipuljha.brim.feature.settings.StyleIntent
+import com.vipuljha.brim.ui.LocalDesignLab
 
 /**
  * Screens on fake data with working navigation, used until the screens are wired to real data.
@@ -129,15 +130,20 @@ object PrototypeScreens : BrimScreens {
 
     @Composable
     override fun Settings(navigator: Navigator) {
-        SettingsScreen(SettingsSamples.settings.copy(showDesignLab = true), onIntent = { intent ->
-            when (intent) {
-                SettingsIntent.OpenReminders -> navigator.open(BrimKey.Reminders)
-                SettingsIntent.OpenReliability -> navigator.open(BrimKey.Reliability)
-                SettingsIntent.OpenPrivacy -> navigator.open(BrimKey.Privacy)
-                SettingsIntent.OpenDesignLab -> navigator.open(BrimKey.DesignLab)
-                else -> Unit
+        SettingsScreen(
+            SettingsSamples.settings.copy(
+                showDesignLab = LocalDesignLab.current != null
+            ),
+            onIntent = { intent ->
+                when (intent) {
+                    SettingsIntent.OpenReminders -> navigator.open(BrimKey.Reminders)
+                    SettingsIntent.OpenReliability -> navigator.open(BrimKey.Reliability)
+                    SettingsIntent.OpenPrivacy -> navigator.open(BrimKey.Privacy)
+                    SettingsIntent.OpenDesignLab -> navigator.open(BrimKey.DesignLab)
+                    else -> Unit
+                }
             }
-        })
+        )
     }
 
     @Composable
@@ -178,5 +184,7 @@ object PrototypeScreens : BrimScreens {
     override fun Privacy(navigator: Navigator) = PrivacyScreen(onBack = { navigator.back() })
 
     @Composable
-    override fun DesignLab(navigator: Navigator) = PrivacyScreen(onBack = { navigator.back() })
+    override fun DesignLab(navigator: Navigator) {
+        LocalDesignLab.current?.Content(onBack = { navigator.back() })
+    }
 }

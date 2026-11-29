@@ -60,14 +60,16 @@ private const val CAUSTICS = """
     uniform float time;
     uniform float surface;
     half4 main(float2 p) {
-        float2 uv = p / 80.0;
-        float t = time * 0.25;
-        float c = sin(uv.x * 3.1 + t + sin(uv.y * 2.3 - t * 1.3));
-        c += sin(uv.y * 3.7 - t * 0.8 + sin(uv.x * 2.9 + t));
-        c = pow(abs(c) * 0.5, 3.0);
-        float fade = clamp((p.y - surface) / 60.0, 0.0, 1.0);
-        float a = c * fade;
-        return half4(a, a, a, a);
+        // Two slowly warped sine fields; light gathers where they cancel, like caustics on a pool floor.
+        float2 uv = p / 110.0;
+        float t = time * 0.16;
+        float a = sin(uv.x * 2.1 + t + 1.3 * sin(uv.y * 1.6 + t * 0.7));
+        float b = sin(uv.y * 2.4 - t * 0.6 + 1.3 * sin(uv.x * 1.8 - t * 0.5));
+        float ridge = 1.0 - abs(a + b) * 0.5;
+        float c = smoothstep(0.55, 1.0, ridge);
+        float fade = clamp((p.y - surface) / 70.0, 0.0, 1.0) * (1.0 - clamp((p.y - surface) / (size.y * 1.2), 0.0, 0.6));
+        float v = c * fade;
+        return half4(v, v, v, v);
     }
 """
 
@@ -253,7 +255,7 @@ private fun DrawScope.drawWater(
         )
     )
 
-    caustics?.draw(this, front, surface, seconds, (if (colors.isDark) 0.08f else 0.06f) * motion.causticStrength)
+    caustics?.draw(this, front, surface, seconds, (if (colors.isDark) 0.06f else 0.05f) * motion.causticStrength)
 
     val sinceCelebrate = now - frame.celebrateAt.longValue
     if (frame.celebrateAt.longValue != Long.MIN_VALUE && sinceCelebrate in 250L..1150L) {
