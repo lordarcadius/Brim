@@ -20,6 +20,7 @@ class BaselineProfileGenerator {
         skipOnboarding()
         device.findObject(By.textStartsWith("Log "))?.click()
         device.waitForIdle()
+        openAndCloseSheet("Other")
         openTab("Dashboard")
         scrollScreen()
         openTab("History")

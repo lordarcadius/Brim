@@ -43,11 +43,13 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.repeatOnLifecycle
 import com.vipuljha.brim.designsystem.components.GlassBox
+import com.vipuljha.brim.designsystem.components.OpenSheets
 import com.vipuljha.brim.designsystem.theme.BrimColors
 import com.vipuljha.brim.designsystem.theme.BrimMotion
 import com.vipuljha.brim.designsystem.theme.BrimShapes
 import com.vipuljha.brim.designsystem.theme.BrimTheme
 import kotlin.math.PI
+import kotlin.math.abs
 import kotlin.math.atan2
 import kotlin.math.cos
 import kotlin.math.exp
@@ -79,6 +81,12 @@ private interface CausticsLayer {
     fun draw(scope: DrawScope, path: Path, surface: Float, seconds: Float, alpha: Float)
 }
 
+/** One caustics shader for the app's lifetime: compiling it each time Home opened cost frames. */
+@RequiresApi(Build.VERSION_CODES.TIRAMISU)
+private object Caustics {
+    val shared: CausticsLayer by lazy { AgslCaustics() }
+}
+
 @RequiresApi(Build.VERSION_CODES.TIRAMISU)
 private class AgslCaustics : CausticsLayer {
     private val shader = RuntimeShader(CAUSTICS)
@@ -93,9 +101,9 @@ private class AgslCaustics : CausticsLayer {
 }
 
 /** Everything the water layers need for one frame. */
-private class WaterFrame {
+private class WaterFrame(initialLevel: Float) {
     val time = mutableLongStateOf(0L)
-    val level = Animatable(0f)
+    val level = Animatable(initialLevel)
     val splashAt = mutableLongStateOf(Long.MIN_VALUE)
     val celebrateAt = mutableLongStateOf(Long.MIN_VALUE)
     var droplets: List<Droplet> = emptyList()
@@ -115,18 +123,22 @@ fun WaterLayers(
     splashKey: Int = 0,
     celebrateKey: Int = 0,
     initialLevel: Float = level,
-    deepBand: Dp = 112.dp
+    deepBand: Dp = 112.dp,
+    animate: Boolean = true
 ) {
     val colors = BrimTheme.colors
     val motion = BrimTheme.motion
     val reduced = BrimTheme.reducedMotion || LocalInspectionMode.current
-    val frame = remember { WaterFrame() }
+    // Starts at the right level on the first frame; starting at 0 made the water flash empty or
+    // rise from the bottom each time Home opened.
+    val frame = remember { WaterFrame(initialLevel.coerceIn(0f, 1f)) }
     val context = LocalContext.current
     val powerSave = remember(context) { context.getSystemService(PowerManager::class.java)?.isPowerSaveMode == true }
-    val tilt = rememberTilt(enabled = !reduced && !powerSave)
+    val sheetOpen = OpenSheets.any
+    val moving = animate && !sheetOpen
+    val tilt = rememberTilt(enabled = !reduced && !powerSave && moving)
     val shaderEnabled = Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU && !reduced && !powerSave
 
-    LaunchedEffect(Unit) { frame.level.snapTo(initialLevel.coerceIn(0f, 1f)) }
     LaunchedEffect(level, reduced) {
         val target = level.coerceIn(0f, 1f)
         if (reduced) frame.level.snapTo(target) else frame.level.animateTo(target, motion.water.spec())
@@ -151,11 +163,20 @@ fun WaterLayers(
         if (celebrateKey != 0 && !reduced) frame.celebrateAt.longValue = frame.time.longValue
     }
     val lifecycle = LocalLifecycleOwner.current.lifecycle
-    LaunchedEffect(lifecycle, reduced) {
-        if (reduced) return@LaunchedEffect
+    // Waves hold still behind an open sheet and during transitions: they're covered or moving
+    // anyway, and the frames go to the animation that matters. At most 60 updates a second, which
+    // is plenty for a slow wave and halves the work on 120 Hz screens.
+    LaunchedEffect(lifecycle, reduced, moving) {
+        if (reduced || !moving) return@LaunchedEffect
         lifecycle.repeatOnLifecycle(Lifecycle.State.RESUMED) {
+            var last = 0L
             while (true) {
-                androidx.compose.runtime.withFrameMillis { frame.time.longValue = it }
+                androidx.compose.runtime.withFrameMillis {
+                    if (it - last >= MIN_FRAME_MILLIS) {
+                        last = it
+                        frame.time.longValue = it
+                    }
+                }
             }
         }
     }
@@ -173,7 +194,7 @@ fun WaterLayers(
                 val caustics: CausticsLayer? = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
                     shaderEnabled
                 ) {
-                    AgslCaustics()
+                    Caustics.shared
                 } else {
                     null
                 }
@@ -307,12 +328,19 @@ fun WaterCard(
     splashKey: Int = 0,
     celebrateKey: Int = 0,
     initialLevel: Float = level,
+    animate: Boolean = true,
     content: @Composable BoxScope.(water: WaterDepth) -> Unit
 ) {
     GlassBox(modifier, shape = BrimShapes.hero) {
         BoxWithConstraints(Modifier.fillMaxSize()) {
             val depth = maxHeight.value - surfaceY(level, maxHeight.value, WATER_TEXT_ZONE_DP)
-            WaterLayers(level = level, splashKey = splashKey, celebrateKey = celebrateKey, initialLevel = initialLevel)
+            WaterLayers(
+                level = level,
+                splashKey = splashKey,
+                celebrateKey = celebrateKey,
+                initialLevel = initialLevel,
+                animate = animate
+            )
             content(WaterDepth(depth.dp))
         }
     }
@@ -379,7 +407,9 @@ private fun rememberTilt(enabled: Boolean): State<Float> {
                 SensorManager.getRotationMatrixFromVector(matrix, event.values)
                 val angle = atan2(matrix[6], matrix[7]).coerceIn(-0.14f, 0.14f)
                 filtered += 0.15f * (angle - filtered)
-                target.floatValue = tan(-filtered)
+                // Sensor noise on a still phone would redraw the water forever; ignore tiny changes.
+                val next = tan(-filtered)
+                if (abs(next - target.floatValue) > TILT_DEADBAND) target.floatValue = next
             }
 
             override fun onAccuracyChanged(sensor: Sensor?, accuracy: Int) = Unit
@@ -389,7 +419,7 @@ private fun rememberTilt(enabled: Boolean): State<Float> {
                 Lifecycle.Event.ON_RESUME -> if (sensor !=
                     null
                 ) {
-                    manager.registerListener(listener, sensor, SensorManager.SENSOR_DELAY_GAME)
+                    manager.registerListener(listener, sensor, SensorManager.SENSOR_DELAY_UI)
                 }
 
                 Lifecycle.Event.ON_PAUSE -> manager?.unregisterListener(listener)
@@ -411,3 +441,6 @@ private fun rememberTilt(enabled: Boolean): State<Float> {
     }
     return slope
 }
+
+private const val MIN_FRAME_MILLIS = 15L
+private const val TILT_DEADBAND = 0.003f

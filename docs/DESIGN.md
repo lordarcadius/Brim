@@ -116,7 +116,7 @@ Dark mode is never pure black, so the frosted cards still read as glass.
 | `shadowSheet` | `0 -10 40 rgba(15,26,36,0.18)` | `0 -10 40 rgba(0,0,0,0.50)` |
 | `shadowToast` | `0 12 28 rgba(0,0,0,0.30)` | same |
 
-**Match my wallpaper colours** (Settings, off by default). When on, `button`, `accent`, `accentText` and `accentSoft` take their hue from the system's wallpaper palette (`dynamicLightColorScheme` / `dynamicDarkColorScheme`, `primary` family, used only as a color source). Water, status colors and neutrals stay as they are, because water should always look like water. The resulting `accentText` must still pass 4.5:1 on `glass`. If it doesn't, it's darkened (light) or lightened (dark) step by step until it does.
+**Match my wallpaper colours** (Settings, off by default). When on, the whole palette follows the wallpaper (the system tonal palettes `system_accent1_*` and `system_neutral2_*`): the accent family, the water, the heatmap, the background and its glow, each at the same tone step as the ocean palette (for example `waterDeep` is tone 40 in light and 30 in dark), so contrast holds. Only status colors (good, warn, danger) keep their meaning. The resulting `accentText` must still pass 4.5:1 on `glass`, and white text must pass 4.5:1 on `waterDeep`; if not, it's adjusted step by step until it does. (Changed at your request: the first version kept the water blue.)
 
 **Measured contrast** (WCAG, glass composited over the background):
 
@@ -215,7 +215,7 @@ There are no elevation levels. Depth comes from four things:
 
 1. Glass fill plus the 1 dp `edge` border.
 2. A shadow token (§2.1), drawn with `Modifier.dropShadow(shape, Shadow(…))`.
-3. A backdrop blur (24 dp, saturation 150%) behind the tab bar, where content scrolls underneath. Built in `designsystem` as `Backdrop` with `Modifier.backdropSource` and `Modifier.backdropBlur`: the background and screens are recorded into a `GraphicsLayer`, and that layer is drawn blurred behind the bar with a `BlurEffect` (available on every supported API, since minSdk is 31). Sheets (97% opaque, in their own window) and the solid toast skip it, since a blur would not show; elsewhere the background is a smooth gradient.
+3. A backdrop blur (40 dp, saturation 150%) behind the tab bar, where content scrolls underneath, plus progressive edges: Compose's native gradient blur under the status bar and in a band behind the tab bar, fading to sharp where they meet content. Blur runs at a quarter of the resolution. Built in `designsystem` as `Backdrop` with `Modifier.backdropSource` and `Modifier.backdropBlur`: the background and screens are recorded into a `GraphicsLayer`, and that layer is drawn blurred behind the bar with a `BlurEffect` (available on every supported API, since minSdk is 31). Sheets (97% opaque, in their own window) and the solid toast skip it, since a blur would not show; elsewhere the background is a smooth gradient.
 4. Stacking order: background < cards < tab bar < toast < scrim < sheet < dialogs.
 
 **Fallback:** in battery saver mode, when blur can't be used, and in Robolectric screenshots, the tab bar uses `glassStrong` without blur.

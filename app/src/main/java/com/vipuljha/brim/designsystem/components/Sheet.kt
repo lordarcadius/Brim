@@ -3,8 +3,10 @@ package com.vipuljha.brim.designsystem.components
 import androidx.activity.compose.PredictiveBackHandler
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.FastOutLinearInEasing
 import androidx.compose.animation.core.MutableTransitionState
 import androidx.compose.animation.core.rememberTransition
+import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInVertically
@@ -32,19 +34,26 @@ import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.SideEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
+import androidx.compose.ui.window.DialogWindowProvider
 import com.vipuljha.brim.designsystem.icons.BrimIcons
 import com.vipuljha.brim.designsystem.theme.BrimElevation
 import com.vipuljha.brim.designsystem.theme.BrimShapes
@@ -67,6 +76,10 @@ fun BrimModalSheet(
     content: @Composable ColumnScope.(dismiss: () -> Unit) -> Unit
 ) {
     val visible = remember { MutableTransitionState(false).apply { targetState = true } }
+    DisposableEffect(Unit) {
+        OpenSheets.count++
+        onDispose { OpenSheets.count-- }
+    }
     val dismiss = { visible.targetState = false }
     LaunchedEffect(visible.currentState, visible.targetState) {
         if (!visible.targetState && !visible.currentState && visible.isIdle) onDismiss()
@@ -98,6 +111,13 @@ private fun SheetLayer(
     // One transition drives the scrim and the sheet. A transition state can't be shared, and when it
     // was, the exit never reported finished, so the dialog window stayed up and swallowed touches.
     val transition = rememberTransition(visible, label = "sheet")
+    // The dialog window's own dim and animations would sit on top of ours. Its dim stays until the
+    // window goes away, which showed as a dark flash after the sheet had already closed.
+    val window = (LocalView.current.parent as? DialogWindowProvider)?.window
+    SideEffect {
+        window?.setDimAmount(0f)
+        window?.setWindowAnimations(0)
+    }
 
     PredictiveBackHandler(enabled = visible.targetState) { progress ->
         try {
@@ -112,8 +132,8 @@ private fun SheetLayer(
     Box(Modifier.fillMaxSize()) {
         transition.AnimatedVisibility(
             visible = { it },
-            enter = fadeIn(motion.effectsSlow.spec()),
-            exit = fadeOut(motion.effects.spec())
+            enter = fadeIn(tween(SCRIM_IN_MILLIS)),
+            exit = fadeOut(tween(EXIT_MILLIS, easing = FastOutLinearInEasing))
         ) {
             Box(
                 Modifier
@@ -140,14 +160,11 @@ private fun SheetLayer(
                     it
                 }
             },
+            // Leaving is quick and doesn't spring back: the window should be gone as soon as it looks gone.
             exit = if (reduced) {
-                fadeOut(
-                    motion.effectsFast.spec()
-                )
+                fadeOut(tween(EXIT_MILLIS))
             } else {
-                slideOutVertically(motion.spatial.spec(IntOffset(1, 1))) {
-                    it
-                }
+                slideOutVertically(tween(EXIT_MILLIS, easing = FastOutLinearInEasing)) { it }
             }
         ) {
             Column(
@@ -249,4 +266,15 @@ fun SheetPreviewFrame(
             content()
         }
     }
+}
+
+private const val SCRIM_IN_MILLIS = 220
+private const val EXIT_MILLIS = 200
+
+/** How many sheets are up. Busy animations behind the scrim pause, so the sheet animates smoothly. */
+object OpenSheets {
+    var count by mutableIntStateOf(0)
+        internal set
+
+    val any: Boolean get() = count > 0
 }

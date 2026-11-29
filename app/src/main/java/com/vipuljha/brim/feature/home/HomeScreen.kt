@@ -33,11 +33,13 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -88,7 +90,17 @@ import com.vipuljha.brim.ui.volumeText
 import kotlinx.coroutines.delay
 
 @Composable
-fun HomeScreen(state: HomeUiState, onIntent: (HomeIntent) -> Unit, modifier: Modifier = Modifier) {
+fun HomeScreen(
+    state: HomeUiState,
+    onIntent: (HomeIntent) -> Unit,
+    modifier: Modifier = Modifier,
+    animateWater: Boolean = true
+) {
+    CompositionLocalProvider(LocalAnimateWater provides animateWater) { HomeLayouts(state, onIntent, modifier) }
+}
+
+@Composable
+private fun HomeLayouts(state: HomeUiState, onIntent: (HomeIntent) -> Unit, modifier: Modifier) {
     BoxWithConstraints(modifier.fillMaxSize()) {
         when {
             maxWidth >= 840.dp -> ExpandedHome(state, onIntent)
@@ -262,7 +274,8 @@ private fun HeroCard(state: HomeUiState, modifier: Modifier) {
         modifier = modifier.semantics(mergeDescendants = true) { contentDescription = description },
         splashKey = state.splashKey,
         celebrateKey = state.celebrateKey,
-        initialLevel = state.initialLevel ?: state.level
+        initialLevel = state.initialLevel ?: state.level,
+        animate = LocalAnimateWater.current
     ) { water ->
         // Each bottom line turns white once the water passes its middle (DESIGN.md §3.12).
         val toGoOnWater = water.covers(53.dp)
@@ -656,3 +669,6 @@ private fun UndoArea(state: HomeUiState, onIntent: (HomeIntent) -> Unit, modifie
 }
 
 private const val GOAL_CARD_DELAY_MILLIS = 450L
+
+/** False while Home slides in or out: the waves hold still so the transition stays smooth. */
+private val LocalAnimateWater = staticCompositionLocalOf { true }

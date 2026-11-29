@@ -334,4 +334,4 @@ private fun BoxScope.StatusBarFade() {
 }
 
 private val EdgeBlurTop = BlurRadiusSpec.verticalGradient(24.dp, 4.dp)
-private val EdgeBlurBottom = BlurRadiusSpec.verticalGradient(4.dp, 24.dp)
+private val EdgeBlurBottom = BlurRadiusSpec.verticalGradient(6.dp, 32.dp)

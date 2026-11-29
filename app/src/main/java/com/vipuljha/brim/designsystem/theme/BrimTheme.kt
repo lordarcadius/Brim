@@ -59,7 +59,7 @@ fun BrimTheme(
     val base = if (darkTheme) DarkBrimColors else LightBrimColors
     val context = LocalContext.current
     val colors = if (dynamicColor && !LocalInspectionMode.current) {
-        remember(base, context) { base.withWallpaperAccent(context) }
+        remember(base, context) { base.withWallpaperPalette(context) }
     } else {
         base
     }

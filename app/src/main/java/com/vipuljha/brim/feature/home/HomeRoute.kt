@@ -15,6 +15,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.navigation3.ui.LocalNavAnimatedContentScope
 import com.vipuljha.brim.R
 import com.vipuljha.brim.designsystem.components.BrimModalSheet
 import com.vipuljha.brim.designsystem.components.ChipGroup
@@ -89,7 +90,9 @@ fun HomeRoute(onOpenReminders: () -> Unit, onOpenHistory: () -> Unit, viewModel:
         haptics.tick()
     }
 
-    HomeScreen(current, onIntent = { intent ->
+    // Hold the water still while Home fades in or out with a tab switch.
+    val transitioning = LocalNavAnimatedContentScope.current.transition.isRunning
+    HomeScreen(current, animateWater = !transitioning, onIntent = { intent ->
         when (intent) {
             is HomeIntent.Log -> haptics.confirm()
             HomeIntent.Undo -> haptics.tick()

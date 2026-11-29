@@ -27,6 +27,14 @@ fun MacrobenchmarkScope.openTab(label: String) {
     device.waitForIdle()
 }
 
+/** Opens a sheet from the control labelled [label] and closes it with Back. */
+fun MacrobenchmarkScope.openAndCloseSheet(label: String) {
+    device.findObject(By.text(label))?.click() ?: return
+    device.waitForIdle()
+    device.pressBack()
+    device.waitForIdle()
+}
+
 /** Swipes the screen up and back down. Coordinates, not nodes: Compose replaces nodes mid-gesture. */
 fun MacrobenchmarkScope.scrollScreen() {
     device.waitForIdle()
